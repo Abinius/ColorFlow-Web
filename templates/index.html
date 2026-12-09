@@ -262,7 +262,6 @@
           <div class="card">
             <div class="card-header">
               <h2>位图抠图</h2>
-              <p class="card-desc">上传图片，AI 自动移除背景，输出透明 PNG</p>
             </div>
             <div class="trace-layout">
               <div class="trace-input">
@@ -348,7 +347,6 @@
           <div class="card">
             <div class="card-header">
               <h2>位图 → SVG 矢量描图</h2>
-              <p class="card-desc">上传图片，AI 自动识别路径转换为矢量 SVG</p>
             </div>
             <div class="trace-layout">
               <div class="trace-input">
@@ -507,7 +505,6 @@
           <div class="card">
             <div class="card-header">
               <h2>Pantone 色号查询</h2>
-              <p class="card-desc">输入 Pantone 色号，获取 CMYK / HEX / RGB 值</p>
             </div>
             <div class="search-row">
               <input type="text" id="pantoneInput" class="search-input" placeholder="输入色号，如: 485C / 180 C / Warm Red" />
@@ -545,7 +542,6 @@
           <div class="card">
             <div class="card-header">
               <h2>HEX → Pantone 最近色匹配</h2>
-              <p class="card-desc">输入 HEX 颜色值，查找最近的 5 个 Pantone 色</p>
             </div>
             <div class="search-row">
               <div class="color-input-wrap">
@@ -568,7 +564,6 @@
           <div class="card">
             <div class="card-header">
               <h2>3D 灰度图</h2>
-              <p class="card-desc">将彩色图片转为灰度高度图 / 位移贴图，用于 3D 建模（Blender / 3D 打印 / 深度通道）</p>
             </div>
             <div class="trace-layout">
               <div class="trace-input">
@@ -649,7 +644,6 @@
           <div class="card">
             <div class="card-header">
               <h2>AI 生图</h2>
-              <p class="card-desc">输入一句话生成包装效果图，零本地 GPU，直接送下游印刷链路</p>
             </div>
             <div class="gen-layout">
               <div class="gen-input">
@@ -730,7 +724,6 @@
                     </div>
                     <img id="genRefPreviewImg" class="preview-img hidden" />
                   </div>
-                  <p class="gen-hint gen-upload-hint">参考图（可选）：仅作为图生图的构图 / 风格参考，不会改动你的 prompt</p>
                 </div>
                 <div class="gen-upload-block gen-reverse-block">
                   <div class="upload-zone gen-reverse-zone" id="genReverseZone">
@@ -738,7 +731,6 @@
                     <div class="upload-placeholder">
                       <svg class="upload-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M832 288c0-47-38.4-85.344-85.344-85.344s-85.344 38.4-85.344 85.344 38.4 85.344 85.344 85.344 85.344-38.4 85.344-85.344zM512 384c-100.416 0-181.344 73.472-181.344 172.672 0 65.376 36.224 120.032 92.992 152.512v49.536c0 23.488 18.944 42.496 42.352 42.496s42.352-19.008 42.352-42.496v-49.536c56.768-32.48 92.992-87.136 92.992-152.512C693.344 457.472 612.416 384 512 384zm0 256c-47.008 0-85.344-38.336-85.344-85.344S464.992 470.4 512 470.4s85.344 38.336 85.344 85.344S559.008 640 512 640z"/><path fill="currentColor" d="M512 0C229.248 0 0 181.248 0 405.344 0 603.648 268.288 1024 512 1024s512-420.352 512-618.656C1024 181.248 794.752 0 512 0zm0 903.488C260.032 903.488 85.344 574.976 85.344 405.344 85.344 224.448 282.368 85.344 512 85.344s426.656 139.104 426.656 320c0 169.632-174.688 498.144-426.656 498.144z"/></svg>
                       <div class="upload-text">上传参考图 → 自动提取 prompt</div>
-                      <div class="upload-hint">图→prompt→生图 反向闭环</div>
                     </div>
                     <img id="genReversePreviewImg" class="preview-img hidden" />
                   </div>
@@ -753,7 +745,6 @@
                     <span class="btn-text">保存到图库</span>
                   </button>
                   </div>
-                  <p class="gen-hint gen-upload-hint">反向闭环（可选）：上传参考图自动提取 prompt，并回填到上方输入框</p>
                 </div>
                 <!-- 参考图库 -->
                 <div class="gen-ref-gallery" id="genRefGallery">
@@ -770,7 +761,7 @@
                   <span class="btn-text">生成效果图</span>
                   <span class="btn-loader hidden"><span class="spinner sm"></span>生成中...</span>
                 </button>
-                <p class="gen-hint" id="genHint">生成图为灵感稿，印刷请走右侧生产链路</p>
+                <p class="gen-hint" id="genHint"></p>
                 <p class="gen-hint" id="genNeedConfig"></p>
               </div>
               <div class="gen-output">
@@ -787,7 +778,7 @@
           <div class="card">
             <div class="card-header">
               <h2>刀板图</h2>
-              <p class="card-desc">盒型参数 → 展开刀板，红=切痕 / 蓝=压痕，DXF 1:1 毫米</p>
+              <p class="card-desc">红=切痕 · 蓝=压痕 · DXF 1:1 毫米</p>
             </div>
             <div class="trace-layout">
               <div class="trace-input">
@@ -836,14 +827,14 @@
               </div>
               <div class="trace-output">
                 <div class="svg-preview" id="dielinePreview">
-                  <div class="svg-placeholder">输入内尺寸生成刀板图</div>
+                  <div class="svg-placeholder">等待生成...</div>
                 </div>
                 <div class="svg-info hidden" id="dielineInfo">
                   <span class="svg-size" id="dielineMeta"></span>
                   <button class="btn btn-small" id="dielineDownload">下载 DXF</button>
                 </div>
                 <div class="svg-preview dieline3d-preview" id="dieline3d">
-                  <div class="svg-placeholder">生成后拖动折叠</div>
+                  <div class="svg-placeholder">等待生成...</div>
                 </div>
                 <div class="fold-row hidden" id="dielineFoldRow">
                   <input type="range" id="dielineFold" min="0" max="1" step="0.01" value="0" />
