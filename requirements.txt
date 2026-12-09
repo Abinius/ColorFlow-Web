@@ -1,8 +1,8 @@
 flask>=3.0.0
 # pin 到已验证的版本：mcp_print 的 _hex_to_rgb / _rgb_to_lab / _cmyk_to_lab / _load_db 是下划线前缀私有 API
 mcp-print==0.5.0
-colorflow-sdk @ git+https://github.com/Abinius/ColorFlow.git@2ef5016fc1e2710b9e15a88346f22fe7e330681b
-# pin 到已验证 commit（与本地 editable 安装 D:\Abin\abincheung\WEB\ColorFlow 一致）；
+colorflow-sdk @ git+https://github.com/Abinius/ColorFlow.git@ff7a75f41316a6f3e2305475fe2a2c609c2327bb
+# pin 到已验证 commit（适配 vtracer>=1.0 新 API,trace 链路 212 测试全绿）；
 # 升级 SDK 后需同步更新此 commit 并跑回归测试
 fastmcp>=2.0.0
 # 抠图功能（Web 端「抠图 (Cutout)」模式）；国内安装可加 -i https://pypi.tuna.tsinghua.edu.cn/simple
