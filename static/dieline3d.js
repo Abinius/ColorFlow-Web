@@ -117,6 +117,36 @@ function bindOrbit() {
     e.preventDefault();
     dist = Math.max(1.2, Math.min(8, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
   }, { passive: false });
+
+  // 触屏:单指拖动旋转,双指捏合缩放
+  let touchDist = 0;
+  container.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      px = e.touches[0].clientX; py = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      touchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+  container.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const tx = e.touches[0].clientX, ty = e.touches[0].clientY;
+      rotY += (tx - px) * 0.01;
+      rotX = Math.max(-1.4, Math.min(1.4, rotX + (ty - py) * 0.01));
+      px = tx; py = ty;
+    } else if (e.touches.length === 2) {
+      const nd = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (touchDist > 0) dist = Math.max(1.2, Math.min(8, dist * (touchDist / nd)));
+      touchDist = nd;
+    }
+  }, { passive: false });
+  container.addEventListener('touchend', () => { touchDist = 0; });
 }
 
 export function renderDieline3D(data, el, sliderEl) {

@@ -793,8 +793,8 @@ body {
 .svg-info .svg-size { margin-right: auto; color: var(--muted); }
 
 /* 刀板图 3D 折叠预览 */
-.dieline3d-preview { height: 300px; min-height: 300px; overflow: hidden; }
-.dieline3d-preview canvas { display: block; width: 100% !important; height: 100% !important; }
+.dieline3d-preview { height: 300px; min-height: 300px; overflow: hidden; touch-action: none; }
+.dieline3d-preview canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
 .fold-row { margin-top: 12px; }
 .fold-row input[type="range"] { width: 100%; accent-color: var(--primary); }
 
