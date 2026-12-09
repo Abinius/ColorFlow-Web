@@ -35,7 +35,8 @@ def _get_key(provider: str) -> str:
             return key
     except Exception:
         pass
-    env_map = {"volcano": "VOLCANO_API_KEY", "fal": "FAL_KEY", "comfyui": "COMFYUI_URL"}
+    env_map = {"volcano": "VOLCANO_API_KEY", "fal": "FAL_KEY", "comfyui": "COMFYUI_URL",
+               "sensenova": "SENSENOVA_API_KEY"}
     return os.getenv(env_map.get(provider, ""), "").strip()
 
 
@@ -48,7 +49,8 @@ def _get_base(provider: str, default: str) -> str:
             return cfg["base_url"]
     except Exception:
         pass
-    env_map = {"volcano": "VOLCANO_BASE_URL", "fal": "FAL_BASE_URL", "comfyui": "COMFYUI_URL"}
+    env_map = {"volcano": "VOLCANO_BASE_URL", "fal": "FAL_BASE_URL", "comfyui": "COMFYUI_URL",
+               "sensenova": "SENSENOVA_BASE_URL"}
     return os.getenv(env_map.get(provider, ""), "") or default
 
 
@@ -64,7 +66,7 @@ def _get_model(provider: str, env_key: str, default: str) -> str:
     return _env(env_key) or default
 
 # ── 后端优先级（auto 模式按此顺序探测）──────────────────────────────
-_BACKEND_PRIORITY = ("volcano", "fal", "comfyui")
+_BACKEND_PRIORITY = ("volcano", "sensenova", "fal", "comfyui")
 
 
 @dataclass
@@ -188,6 +190,8 @@ def available_backends() -> list:
     found = []
     if _get_key("volcano"):
         found.append("volcano")
+    if _get_key("sensenova"):
+        found.append("sensenova")
     if _get_key("fal"):
         found.append("fal")
     if _get_key("comfyui"):
@@ -437,6 +441,91 @@ def _gen_comfyui(prompt: str, ref_image: bytes = None,
 
 
 # ============================================================
+# 适配器 D：sensenova（商汤 SenseNova · OpenAI 兼容 images）— 默认去水印
+# ============================================================
+
+_SENSENOVA_URL = "https://token.sensenova.cn/v1/images/generations"
+
+
+def _sensenova_watermark_cfg() -> dict:
+    """去水印参数（名/值）可由 Key Store config 覆盖：config.watermark_param / watermark_value。
+
+    默认 watermark=false（不加水印）。不同 SenseNova 版本字段名可能不同（watermark /
+    water_mark / no_watermark），此处集中一处便于调整，无需改代码。
+    """
+    cfg = {}
+    try:
+        from llm_keys import llm_keystore
+        cfg = llm_keystore.get_config("sensenova") or {}
+    except Exception:
+        pass
+    param = (cfg.get("watermark_param") or "watermark").strip()
+    # watermark_value 缺省即"关水印"：False（若字段语义为 no_watermark，可配 "true"）
+    raw = cfg.get("watermark_value", "false")
+    if isinstance(raw, bool):
+        val = raw
+    else:
+        val = str(raw).strip().lower() in ("true", "1", "yes")
+    return param, val
+
+
+def _gen_sensenova(prompt: str, ref_image: bytes = None,
+                   size=(1024, 1024), n: int = 1, timeout: int = 120,
+                   model: str = "") -> list:
+    """商汤 SenseNova 生图（OpenAI 兼容 images/generations）。默认去水印。"""
+    key = _get_key("sensenova")
+    if not key:
+        raise GenError("auth", "未配置 SenseNova API Key（SENSENOVA_API_KEY）", retryable=False)
+    if not model:
+        model = _get_model("sensenova", "SENSENOVA_MODEL", "sensenova-u1.6-lite")
+    w, h = _parse_size(size)
+    wm_param, wm_val = _sensenova_watermark_cfg()
+
+    body = {
+        "model": model,
+        "prompt": prompt,
+        "n": max(1, min(n, 4)),
+        "size": f"{w}x{h}",
+        "output_format": "png",
+        "response_format": "url",
+        "self_correction": True,
+        wm_param: wm_val,                       # 默认去水印 watermark=false（参数名/值可配置）
+    }
+    if ref_image:
+        body["image"] = base64.b64encode(ref_image).decode("utf-8")
+
+    t0 = time.time()
+    data = _http_json(_get_base("sensenova", _SENSENOVA_URL),
+                      headers={"Authorization": f"Bearer {key}"},
+                      body=body, timeout=timeout)
+    elapsed = int((time.time() - t0) * 1000)
+
+    images = data.get("data") or data.get("images") or []
+    if not images:
+        raise GenError("upstream", f"sensenova 返回无图像: {str(data)[:200]}", retryable=True)
+
+    results = []
+    for item in images:
+        b64 = item.get("b64_json") or item.get("image") or ""
+        if not b64:
+            url = item.get("url")
+            raw = _http_bytes(url, timeout=timeout) if url else None
+            if raw is None:
+                continue
+        else:
+            raw = base64.b64decode(b64)
+        png, iw, ih = _to_png_bytes(raw)
+        results.append(GenResult(
+            png_bytes=png, width=iw, height=ih,
+            backend="sensenova", model=model,
+            meta={"elapsed_ms": elapsed, "watermark": wm_val, **(item.get("meta") or {})},
+        ))
+    if not results:
+        raise GenError("upstream", "sensenova 返回图像均无效", retryable=True)
+    return results
+
+
+# ============================================================
 # 后端注册表
 # ============================================================
 
@@ -444,6 +533,7 @@ _BACKENDS = {
     "volcano": _gen_volcano,
     "fal": _gen_fal,
     "comfyui": _gen_comfyui,
+    "sensenova": _gen_sensenova,
 }
 
 
@@ -493,6 +583,8 @@ def dispatch(prompt: str, ref_image: bytes = None,
             raise GenError("auth", "未配置 FAL_KEY", retryable=False)
         if backend == "comfyui" and not _get_key("comfyui"):
             raise GenError("auth", "未配置 COMFYUI_URL", retryable=False)
+        if backend == "sensenova" and not _get_key("sensenova"):
+            raise GenError("auth", "未配置 SenseNova API Key（SENSENOVA_API_KEY）", retryable=False)
         try:
             return fn(prompt, ref_image=ref_image, size=size, n=n, timeout=timeout, model=model)
         except GenError:

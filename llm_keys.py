@@ -60,6 +60,16 @@ PROVIDERS = {
         "default_base": "",
         "default_model": "doubao-seedream-4-0-t2i",
     },
+    "sensenova": {
+        "label": "商汤 SenseNova",
+        "icon": "🌅",
+        "uses": ["gen"],
+        "key_prefix": "",
+        "env_key": "SENSENOVA_API_KEY",
+        "env_base": "SENSENOVA_BASE_URL",
+        "default_base": "https://token.sensenova.cn/v1",
+        "default_model": "sensenova-u1.6-lite",
+    },
     "fal": {
         "label": "fal.ai",
         "icon": "⚡",

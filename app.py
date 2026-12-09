@@ -1255,10 +1255,11 @@ def gen_backends_status():
     # 每个后端的默认模型（与服务端回退值一致），设置页 config.model 优先
     defaults = {
         "volcano": "doubao-seedream-4-0-t2i",
+        "sensenova": "sensenova-u1.6-lite",
         "fal": "fal-ai/flux-pro/v1.1",
         "comfyui": "本地工作流",
     }
-    env_models = {"volcano": "VOLCANO_MODEL", "fal": "FAL_MODEL"}
+    env_models = {"volcano": "VOLCANO_MODEL", "sensenova": "SENSENOVA_MODEL", "fal": "FAL_MODEL"}
 
     def _model_of(pid):
         cfg = llm_keystore.get_config(pid) or {}
@@ -1269,6 +1270,8 @@ def gen_backends_status():
     all_backends = [
         {"id": "volcano", "label": "火山方舟 · 即梦 Seedream（国内默认）",
          "available": "volcano" in avail, "model": _model_of("volcano")},
+        {"id": "sensenova", "label": "商汤 SenseNova · u1.6-lite（默认去水印）",
+         "available": "sensenova" in avail, "model": _model_of("sensenova")},
         {"id": "fal", "label": "fal.ai（海外 · 模型最全）",
          "available": "fal" in avail, "model": _model_of("fal")},
         {"id": "comfyui", "label": "本地 ComfyUI（可选装）",
