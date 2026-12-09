@@ -1976,3 +1976,76 @@ if (genTplImportFile) {
     reader.readAsText(file);
   });
 }
+
+// === 刀板图（0201 参数化） ===
+const dielineBtn = document.getElementById('dielineBtn');
+const dielinePreview = document.getElementById('dielinePreview');
+const dielineInfo = document.getElementById('dielineInfo');
+const dielineMeta = document.getElementById('dielineMeta');
+const dielineDownload = document.getElementById('dielineDownload');
+
+let dielineDxfUrl = null;
+
+dielineBtn.addEventListener('click', async () => {
+  const L = parseFloat(document.getElementById('dielineL').value);
+  const W = parseFloat(document.getElementById('dielineW').value);
+  const H = parseFloat(document.getElementById('dielineH').value);
+  if (!(L > 0 && W > 0 && H > 0)) {
+    dielinePreview.innerHTML = '<div class="svg-placeholder" style="color:var(--error)">请填写长 / 宽 / 高</div>';
+    return;
+  }
+  const body = {
+    L_mm: L, W_mm: W, H_mm: H,
+    flute: document.getElementById('dielineFlute').value,
+    material: document.getElementById('dielineMaterial').value,
+  };
+  const glue = parseFloat(document.getElementById('dielineGlue').value);
+  if (glue > 0) body.glue_flap = glue;
+
+  dielineBtn.disabled = true;
+  dielineBtn.querySelector('.btn-text').classList.add('hidden');
+  dielineBtn.querySelector('.btn-loader').classList.remove('hidden');
+  dielineInfo.classList.add('hidden');
+  dielinePreview.innerHTML = '<div class="svg-placeholder"><span class="spinner"></span>生成刀板图中...</div>';
+
+  try {
+    const resp = await apiFetch('/api/dieline', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      dielinePreview.innerHTML = data.data.svg;
+      dielineDxfUrl = data.data.dxf_url;
+      const [bw, bh] = data.data.blank || [0, 0];
+      const area = (data.data.net_blank_area_mm2 / 1e6).toFixed(3);
+      dielineMeta.textContent =
+        `刀板 ${bw}×${bh} mm · ${data.data.n_crease} 压痕 / ${data.data.n_cut} 切痕 · ${area} m²`;
+      dielineInfo.classList.remove('hidden');
+      const foldRow = document.getElementById('dielineFoldRow');
+      if (foldRow) foldRow.classList.remove('hidden');
+      if (window.renderDieline3D) {
+        window.renderDieline3D(data.data, document.getElementById('dieline3d'), document.getElementById('dielineFold'));
+      }
+    } else {
+      dielinePreview.innerHTML = `<div class="svg-placeholder" style="color:var(--error)">${escapeHtml(data.error)}</div>`;
+    }
+  } catch (e) {
+    dielinePreview.innerHTML = `<div class="svg-placeholder" style="color:var(--error)">请求失败: ${escapeHtml(fetchErrorMessage(e))}</div>`;
+  } finally {
+    dielineBtn.disabled = false;
+    dielineBtn.querySelector('.btn-text').classList.remove('hidden');
+    dielineBtn.querySelector('.btn-loader').classList.add('hidden');
+  }
+});
+
+dielineDownload.addEventListener('click', () => {
+  if (!dielineDxfUrl) return;
+  const a = document.createElement('a');
+  a.href = dielineDxfUrl;
+  a.download = '';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});

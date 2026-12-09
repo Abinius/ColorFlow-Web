@@ -1,6 +1,6 @@
 # ColorFlow Web - AI 矢量描图 + Pantone 色彩管理
 
-from flask import Flask, render_template, request, jsonify, Response
+from flask import Flask, render_template, request, jsonify, Response, send_file
 import os
 import base64
 import io
@@ -10,6 +10,8 @@ import time
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+
+from services.dieline import build_dieline, DEFAULT_PROFILE, write_dxf
 
 from PIL import Image
 from colorflow_sdk import ColorFlowSDK
@@ -813,6 +815,75 @@ def export_print():
             "Content-Disposition": 'attachment; filename="colorflow_print.pdf"',
         },
     )
+
+
+# === 刀板图(Dieline)===
+
+
+def _dieline_out_dir() -> str:
+    d = os.path.join(os.getenv("COLORFLOW_OUTPUT_DIR", "/tmp/colorflow-output"), "dieline")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+@app.route("/api/dieline", methods=["POST"])
+def dieline():
+    """盒型参数 → 0201 刀板图:SVG 预览 + DXF 下载(1:1 毫米)。
+
+    复用 PackAgent structure(完整 0201 闭合几何),对齐 boxblanks 参数化 SVG/DXF 导出。
+    """
+    data = request.get_json(silent=True) or request.form
+    try:
+        L, W, H = float(data.get("L_mm")), float(data.get("W_mm")), float(data.get("H_mm"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "缺少或非法的 L_mm/W_mm/H_mm"}), 400
+    try:
+        model, profile, svg = build_dieline(
+            L, W, H,
+            flute=data.get("flute", "B"),
+            box_type=data.get("box_type", "FEFCO_0201"),
+            glue_flap=data.get("glue_flap") or None,
+            profile_id=data.get("profile_id", DEFAULT_PROFILE),
+            material=data.get("material", "corrugated"),
+            gsm=data.get("gsm"),
+        )
+    except Exception as e:  # noqa: BLE001 —— 确定性几何错误/未知盒型,直接反馈
+        return jsonify({"error": f"刀板图生成失败: {e}"}), 400
+
+    name = f"dieline_{int(time.time())}_{uuid.uuid4().hex[:6]}.dxf"
+    dxf_path = os.path.join(_dieline_out_dir(), name)
+    write_dxf(model, profile, dxf_path)
+
+    ann = model.annotations
+    return jsonify({
+        "ok": True,
+        "data": {
+            "box_type": ann.get("box_type"),
+            "blank": ann.get("expected_blank_mm"),
+            "inner_dims": ann.get("inner_dims_mm"),
+            "manufacturing_dims": ann.get("manufacturing_dims_mm"),
+            "flap_depth": ann.get("flap_depth_mm"),
+            "glue_flap": ann.get("glue_flap_mm"),
+            "net_blank_area_mm2": round(model.net_blank_area, 2),
+            "layout_footprint_mm": list(model.layout_footprint),
+            "grain_direction": ann.get("grain_direction"),
+            "n_cut": len(model.cut_segments()),
+            "n_crease": len(model.crease_segments()),
+            "errors": model.errors,
+            "warnings": model.warnings,
+            "svg": svg,
+            "dxf_url": f"/api/dieline/download/{name}",
+        },
+    })
+
+
+@app.route("/api/dieline/download/<name>", methods=["GET"])
+def dieline_download(name):
+    """下载已生成的 DXF(1:1 毫米,CUT 红 / CREASE 蓝)。"""
+    p = os.path.join(_dieline_out_dir(), os.path.basename(name))
+    if not os.path.exists(p):
+        return jsonify({"error": "DXF 不存在,请重新生成"}), 404
+    return send_file(p, as_attachment=True, download_name=name)
 
 
 # === API Key 管理 ===
