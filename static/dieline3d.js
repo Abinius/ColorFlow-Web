@@ -9,7 +9,8 @@ let flaps = [];                 // 8 个摇盖组 {top, bottom}
 let container = null;
 let started = false;
 
-let rotY = 0.6, rotX = 0.35, dist = 2.6;
+let rotY = 0, rotX = 0;   // 默认正视图(2D 展开直看)
+let dist = 2.6;
 let dragging = false, px = 0, py = 0;
 
 const FOLD_ANGLE = Math.PI / 2;                 // 竖铰链 90°(4×90=360 闭合)
@@ -96,10 +97,10 @@ function animate() {
   if (!renderer) return;
   camera.position.set(
     dist * Math.sin(rotY) * Math.cos(rotX),
-    dist * Math.sin(rotX) + 0.3,
+    dist * Math.sin(rotX),
     dist * Math.cos(rotY) * Math.cos(rotX)
   );
-  camera.lookAt(0, 0.05, 0);
+  camera.lookAt(0, 0, 0);
   renderer.render(scene, camera);
 }
 
