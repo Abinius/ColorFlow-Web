@@ -10,7 +10,7 @@ let container = null;
 let started = false;
 
 let rotY = 0, rotX = 0;   // 默认正视图(2D 展开直看)
-let dist = 2.6;
+let viewSize = 2;         // 正交视口高度(世界单位);展开态与 2D 平面稿等比,无透视畸变
 let dragging = false, px = 0, py = 0;
 
 const FOLD_ANGLE = Math.PI / 2;                 // 竖铰链 90°(闭合)
@@ -92,16 +92,28 @@ function setFold(p) {
   for (const f of flaps) if (f) { f.top.rotation.x = -phi; f.bottom.rotation.x = phi; }
 }
 
+// 按容器宽高比 + viewSize 更新正交视口(保证展开态与 2D 平面稿等比、无畸变)
+function updateOrtho() {
+  if (!camera || !container) return;
+  const w = container.clientWidth || 300;
+  const h = container.clientHeight || 300;
+  const aspect = w / h;
+  const halfH = viewSize / 2;
+  const halfW = viewSize / 2 * aspect;
+  camera.left = -halfW; camera.right = halfW;
+  camera.top = halfH; camera.bottom = -halfH;
+  camera.updateProjectionMatrix();
+}
+
 function resize() {
   if (!container || !renderer) return;
   const w = container.clientWidth || 300;
   const h = container.clientHeight || 300;
   renderer.setSize(w, h);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  updateOrtho();
 }
 
-// 物体始终居中 + 自适应取景:按当前折叠态的包围盒重定位并拟合距离
+// 物体始终居中 + 自适应取景:按当前折叠态包围盒重定位,正交视口贴合最大跨度
 function frameObject() {
   if (!root) return;
   root.updateMatrixWorld(true);
@@ -110,17 +122,18 @@ function frameObject() {
   root.position.sub(c);                    // 包围盒中心 → 原点
   const size = box.getSize(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z) || 1;
-  const fov = camera.fov * Math.PI / 180;
-  dist = Math.max(1.2, Math.min(8, (maxDim * 0.62) / Math.tan(fov / 2)));
+  viewSize = Math.max(0.5, Math.min(20, maxDim * 1.12));   // 留 12% 边距
+  updateOrtho();
 }
 
+const CAM_DIST = 10;                     // 正交相机距离(不影响缩放,只需在 near/far 内)
 function animate() {
   requestAnimationFrame(animate);
   if (!renderer) return;
   camera.position.set(
-    dist * Math.sin(rotY) * Math.cos(rotX),
-    dist * Math.sin(rotX),
-    dist * Math.cos(rotY) * Math.cos(rotX)
+    CAM_DIST * Math.sin(rotY) * Math.cos(rotX),
+    CAM_DIST * Math.sin(rotX),
+    CAM_DIST * Math.cos(rotY) * Math.cos(rotX)
   );
   camera.lookAt(0, 0, 0);
   renderer.render(scene, camera);
@@ -138,7 +151,8 @@ function bindOrbit() {
   });
   container.addEventListener('wheel', e => {
     e.preventDefault();
-    dist = Math.max(1.2, Math.min(8, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+    viewSize = Math.max(0.5, Math.min(20, viewSize * (e.deltaY > 0 ? 1.08 : 0.92)));
+    updateOrtho();
   }, { passive: false });
 
   // 触屏:单指拖动旋转,双指捏合缩放
@@ -165,7 +179,10 @@ function bindOrbit() {
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
-      if (touchDist > 0) dist = Math.max(1.2, Math.min(8, dist * (touchDist / nd)));
+      if (touchDist > 0) {
+        viewSize = Math.max(0.5, Math.min(20, viewSize * (touchDist / nd)));
+        updateOrtho();
+      }
       touchDist = nd;
     }
   }, { passive: false });
@@ -194,7 +211,7 @@ export function renderDieline3D(data, el, sliderEl) {
     el.innerHTML = '';              // 清掉占位文字
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf2f4f3);
-    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
+    camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     el.appendChild(renderer.domElement);
