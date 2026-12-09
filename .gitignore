@@ -20,6 +20,9 @@ htmlcov/
 # Env
 .env
 
+# 本地 Key 存储（API Key / LLM Key，勿入库）
+.colorflow/
+
 # rembg 模型缓存（非仓库内置的下载模型）
 models/models/
 

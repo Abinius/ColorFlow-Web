@@ -484,8 +484,15 @@ REMBG_MODELS = [
 
 
 def _rembg_model_dir():
-    """rembg 查找与下载模型的目录（与 rembg 内部取值一致）"""
-    return os.environ.get("U2NET_HOME") or os.path.expanduser("~/.u2net")
+    """rembg 查找与下载模型的目录（与 rembg 内部取值一致）。
+
+    默认落到随包 models/（serve.py / start.bat 同约定）：模型已随包且目录可写；
+    用户主目录在部分受限环境被拦，故不默认 ~/.u2net。
+    """
+    if os.environ.get("U2NET_HOME"):
+        return os.environ["U2NET_HOME"]
+    bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
+    return bundled if os.path.isdir(bundled) else os.path.expanduser("~/.u2net")
 
 
 def _rembg_model_available(name):

@@ -1,6 +1,8 @@
 """ColorFlow Key Store — API Key 生成 / 校验 / 撤销
 
-存储格式：JSON 文件，默认 ~/.colorflow/keys.json
+存储格式：JSON 文件，默认 <项目目录>/.colorflow/keys.json
+（COLORFLOW_KEY_DIR 环境变量可覆盖目录；写用户主目录在部分受限环境被拦，
+故默认落到项目目录——该目录始终可写）
 Key 格式：cf_sk_ + 32 位随机 hex（明文，仅在 generate 时返回一次）
 key_id 格式：kid_ + 16 位随机 hex（非敏感，用于列表/撤销）
 向后兼容：COLORFLOW_API_KEY 环境变量仍然有效；历史 entry 缺 key_id 时惰性补齐
@@ -13,8 +15,12 @@ import secrets
 import threading
 from datetime import datetime, timezone
 
-# Key 文件默认路径
-_DEFAULT_PATH = os.path.join(os.path.expanduser("~"), ".colorflow", "keys.json")
+# Key 文件默认路径：COLORFLOW_KEY_DIR 覆盖，否则项目目录 .colorflow/
+_PROJ_DIR = os.path.dirname(os.path.abspath(__file__))
+_KEY_DIR = os.environ.get("COLORFLOW_KEY_DIR") or os.path.join(_PROJ_DIR, ".colorflow")
+_DEFAULT_PATH = os.path.join(_KEY_DIR, "keys.json")
+# 旧版默认路径（写用户主目录），仅用于一次性迁移兜底
+_LEGACY_PATH = os.path.join(os.path.expanduser("~"), ".colorflow", "keys.json")
 
 _lock = threading.Lock()
 
@@ -39,6 +45,17 @@ class KeyStore:
         均稳定，故即便持久化失败，list_all 与 revoke 看到的 key_id 仍一致，
         不会在认证热路径上抛异常。
         """
+        # 旧版默认路径（~/.colorflow）仍有数据时一次性迁移，避免改动后丢 Key
+        if not os.path.exists(self.path) and os.path.exists(_LEGACY_PATH):
+            try:
+                with open(_LEGACY_PATH, "r", encoding="utf-8") as f:
+                    legacy = json.load(f)
+                if legacy:
+                    os.makedirs(os.path.dirname(self.path), exist_ok=True)
+                    with open(self.path, "w", encoding="utf-8") as f:
+                        json.dump(legacy, f, ensure_ascii=False, indent=2)
+            except (OSError, json.JSONDecodeError):
+                pass
         try:
             with open(self.path, "r", encoding="utf-8") as f:
                 data = json.load(f)

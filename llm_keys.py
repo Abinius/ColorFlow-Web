@@ -1,6 +1,8 @@
 """ColorFlow LLM Key Store — 大模型 API Key 管理（生图/图→prompt/优化）
 
-存储格式：JSON 文件，默认 ~/.colorflow/llm_keys.json
+存储格式：JSON 文件，默认 <项目目录>/.colorflow/llm_keys.json
+（COLORFLOW_KEY_DIR 环境变量可覆盖目录；写用户主目录在部分受限环境被拦，
+故默认落到项目目录——该目录始终可写）
 与 colorflow_keys.py（应用 API Key）分离：本模块管理 LLM 后端 Key。
 
 支持的 provider：
@@ -23,8 +25,12 @@ import secrets
 import threading
 from datetime import datetime, timezone
 
-# Key 文件默认路径
-_DEFAULT_PATH = os.path.join(os.path.expanduser("~"), ".colorflow", "llm_keys.json")
+# Key 文件默认路径：COLORFLOW_KEY_DIR 覆盖，否则项目目录 .colorflow/
+_PROJ_DIR = os.path.dirname(os.path.abspath(__file__))
+_KEY_DIR = os.environ.get("COLORFLOW_KEY_DIR") or os.path.join(_PROJ_DIR, ".colorflow")
+_DEFAULT_PATH = os.path.join(_KEY_DIR, "llm_keys.json")
+# 旧版默认路径（写用户主目录），仅用于一次性迁移兜底
+_LEGACY_PATH = os.path.join(os.path.expanduser("~"), ".colorflow", "llm_keys.json")
 
 _lock = threading.Lock()
 
@@ -117,6 +123,17 @@ class LLMKeyStore:
         self.path = path or _DEFAULT_PATH
 
     def _load(self):
+        # 旧版默认路径（~/.colorflow）仍有数据时一次性迁移，避免改动后丢 Key
+        if not os.path.exists(self.path) and os.path.exists(_LEGACY_PATH):
+            try:
+                with open(_LEGACY_PATH, "r", encoding="utf-8") as f:
+                    legacy = json.load(f)
+                if legacy:
+                    os.makedirs(os.path.dirname(self.path), exist_ok=True)
+                    with open(self.path, "w", encoding="utf-8") as f:
+                        json.dump(legacy, f, ensure_ascii=False, indent=2)
+            except (OSError, json.JSONDecodeError):
+                pass
         try:
             with open(self.path, "r", encoding="utf-8") as f:
                 data = json.load(f)

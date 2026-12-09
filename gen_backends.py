@@ -495,7 +495,11 @@ def _gen_sensenova(prompt: str, ref_image: bytes = None,
         body["image"] = base64.b64encode(ref_image).decode("utf-8")
 
     t0 = time.time()
-    data = _http_json(_get_base("sensenova", _SENSENOVA_URL),
+    # base 可能是基址（…/v1）或完整端点（…/images/generations），统一到 generations
+    base = _get_base("sensenova", _SENSENOVA_URL).rstrip("/")
+    if not base.endswith("/images/generations"):
+        base = base + "/images/generations"
+    data = _http_json(base,
                       headers={"Authorization": f"Bearer {key}"},
                       body=body, timeout=timeout)
     elapsed = int((time.time() - t0) * 1000)
