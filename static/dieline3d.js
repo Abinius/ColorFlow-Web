@@ -78,6 +78,19 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 
+// 物体始终居中 + 自适应取景:按当前折叠态的包围盒重定位并拟合距离
+function frameObject() {
+  if (!root) return;
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const c = box.getCenter(new THREE.Vector3());
+  root.position.sub(c);                    // 包围盒中心 → 原点
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  const fov = camera.fov * Math.PI / 180;
+  dist = Math.max(1.2, Math.min(8, (maxDim * 0.62) / Math.tan(fov / 2)));
+}
+
 function animate() {
   requestAnimationFrame(animate);
   if (!renderer) return;
@@ -135,14 +148,14 @@ export function renderDieline3D(data, el, sliderEl) {
   root = built.root;
   panels = built.panels;
   flaps = built.flaps;
-  root.position.set(-Ln / 2, -Hn / 2, -Wn / 2);   // 折叠态居中
   scene.add(root);
   if (sliderEl && !sliderEl._3dwired) {
     sliderEl._3dwired = true;
-    sliderEl.addEventListener('input', () => setFold(parseFloat(sliderEl.value)));
+    sliderEl.addEventListener('input', () => { setFold(parseFloat(sliderEl.value)); frameObject(); });
   }
   setFold(sliderEl ? parseFloat(sliderEl.value) : 1);
   resize();
+  frameObject();
 }
 
 window.renderDieline3D = renderDieline3D;
