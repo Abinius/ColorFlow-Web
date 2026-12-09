@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import math
+
 from packagent.structure import boxlib
 from packagent.structure import validate as struct_validate
 from packagent.structure.dxf_out import write_dxf
@@ -20,6 +22,17 @@ DEFAULT_GLUE_CARTON = 15.0
 
 # box_type(大写) → carton style(小写)
 CARTON_BOX_TYPES = {s.upper(): s for s in carton.STYLES}
+
+
+def _pos_num(v, name):
+    """正有限数校验:NaN/inf/非数值/≤0 一律拒绝(NaN 比较恒 False,会绕过 min 守卫)。"""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} 非数值") from None
+    if not math.isfinite(f) or f <= 0:
+        raise ValueError(f"{name} 必须为正有限数")
+    return f
 
 
 def build_dieline(
@@ -43,6 +56,12 @@ def build_dieline(
     折叠卡纸盒:L=depth、W=width、H=height(长宽高),style 由 box_type 决定;
     top_flap/bottom_flap 缺省取 depth/2。
     """
+    if not isinstance(box_type, str):
+        raise ValueError("box_type 非法")
+    if box_type != "FEFCO_0201" and box_type not in CARTON_BOX_TYPES:
+        raise ValueError(f"未知盒型 {box_type!r}")
+    L, W, H = _pos_num(L, "L_mm"), _pos_num(W, "W_mm"), _pos_num(H, "H_mm")
+
     if box_type in CARTON_BOX_TYPES:
         style = CARTON_BOX_TYPES[box_type]
         model = carton.build_carton(

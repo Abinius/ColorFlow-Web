@@ -101,3 +101,20 @@ def test_dieline_carton_mailer_5_panels():
 def test_dieline_carton_unknown_style():
     r = client.post("/api/dieline", json={"L_mm": 100, "W_mm": 80, "H_mm": 150, "box_type": "NO_SUCH"})
     assert r.status_code == 400
+
+
+def test_dieline_reject_nan_inf():
+    """NaN/inf 尺寸必须 400(否则生成非法刀板)。"""
+    import math
+    for v in (float("nan"), float("inf"), float("-inf")):
+        assert client.post("/api/dieline", json={"L_mm": v, "W_mm": 150, "H_mm": 80}).status_code == 400
+        assert client.post(
+            "/api/dieline", json={"L_mm": 100, "W_mm": v, "H_mm": 150, "box_type": "RECTANGULAR"}
+        ).status_code == 400
+
+
+def test_dieline_reject_non_scalar_box_type():
+    assert client.post("/api/dieline", json={"L_mm": 100, "W_mm": 80, "H_mm": 150, "box_type": ["x"]}).status_code == 400
+    r = client.post("/api/dieline", json={"L_mm": 100, "W_mm": 80, "H_mm": 150, "box_type": ""})
+    assert r.status_code == 400
+    assert "未知盒型" in r.get_json()["error"]

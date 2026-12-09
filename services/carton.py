@@ -10,6 +10,8 @@ body 高 [topFlap, topFlap+height],上摇盖 y∈[0,topFlap],下摇盖 y∈[body
 """
 from __future__ import annotations
 
+import math
+
 from packagent.structure.spec import DielineModel, Segment, signed_area
 
 STYLES = ("rectangular", "cube", "straight_tuck", "reverse_tuck", "sleeve", "mailer", "triangular")
@@ -120,8 +122,10 @@ def build_carton(
         top_flap = depth * 0.5
     if bottom_flap is None:
         bottom_flap = depth * 0.5
-    if min(width, height, depth) <= 0 or glue_flap <= 0:
+    if min(width, height, depth) <= 0 or glue_flap <= 0 or not math.isfinite(glue_flap):
         raise ValueError("尺寸与粘口必须为正")
+    if not all(math.isfinite(x) for x in (width, height, depth, top_flap, bottom_flap)):
+        raise ValueError("尺寸必须为有限数")
     if top_flap < 0 or bottom_flap < 0:
         raise ValueError("摇盖深度不可为负")
 
