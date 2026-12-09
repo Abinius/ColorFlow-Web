@@ -131,7 +131,22 @@ body {
   flex-direction: column;
   gap: 4px;
 }
-.sidebar-nav .sidebar-label { margin-top: 16px; }
+
+/* 功能编组:组间大间距区分,组内紧凑 */
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 18px;                /* 组间大间距(配合下组 label 的 margin-top) */
+  border-bottom: 1px solid var(--hairline-soft);
+  margin-bottom: 18px;
+}
+.nav-group:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+  margin-bottom: 0;
+}
+.nav-group .sidebar-label { margin-top: 0; }   /* 组内 label 顶部不再额外留白(由组间距负责) */
 
 .tab {
   display: flex;
