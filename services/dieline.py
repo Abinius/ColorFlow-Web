@@ -1,7 +1,8 @@
-"""刀板图生成:盒型参数 → 0201 展开 DXF/SVG。
+"""刀板图生成:盒型参数 → 0201 或折叠卡纸盒展开 DXF/SVG。
 
-结合 boxblanks.com 参考(免费参数化 FEFCO/ECMA 刀板图生成器,SVG/DXF/1:1 PDF 导出,无需注册):
-本模块复用 PackAgent structure 引擎(完整 0201 闭合几何)作为几何事实源,不另起炉灶。
+- FEFCO_0201(瓦楞):复用 PackAgent structure 引擎(完整 0201 闭合几何)作为几何事实源。
+- 折叠卡纸盒(7 种 style):移植自 perspective-dieline-generator 的 createCarton,
+  产出 PackAgent 兼容 DielineModel,走同一 render_svg/dxf_out 链路。
 """
 from __future__ import annotations
 
@@ -11,8 +12,14 @@ from packagent.structure.dxf_out import write_dxf
 from packagent.structure.spec import BoxSpec
 from packagent.structure.svg_out import render_svg
 
+from services import carton
+
 DEFAULT_PROFILE = "factory_a_v1"
 DEFAULT_TEMPLATE = "0201_dev_1"
+DEFAULT_GLUE_CARTON = 15.0
+
+# box_type(大写) → carton style(小写)
+CARTON_BOX_TYPES = {s.upper(): s for s in carton.STYLES}
 
 
 def build_dieline(
@@ -27,12 +34,26 @@ def build_dieline(
     material="corrugated",
     gsm=None,
     dimension_semantics="inner",
+    top_flap=None,
+    bottom_flap=None,
 ):
     """盒型参数 → (DielineModel, profile, svg_text)。
 
-    L/W/H 为内尺寸 mm;glue_flap 可覆盖 Profile 默认;其余规则(开槽/最小面板/楞向)
-    均来自版本化 FactoryProfile,不在代码里写死。
+    FEFCO_0201:L/W/H 为内尺寸 mm;glue_flap 可覆盖 Profile 默认;规则来自 FactoryProfile。
+    折叠卡纸盒:L=depth、W=width、H=height(长宽高),style 由 box_type 决定;
+    top_flap/bottom_flap 缺省取 depth/2。
     """
+    if box_type in CARTON_BOX_TYPES:
+        style = CARTON_BOX_TYPES[box_type]
+        model = carton.build_carton(
+            float(W), float(H), float(L),
+            style=style,
+            glue_flap=float(glue_flap) if glue_flap else DEFAULT_GLUE_CARTON,
+            top_flap=float(top_flap) if top_flap else None,
+            bottom_flap=float(bottom_flap) if bottom_flap else None,
+        )
+        return model, {}, render_svg(model)
+
     profile = boxlib.load_profile(profile_id)
     if glue_flap:
         profile = {

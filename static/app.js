@@ -1983,8 +1983,32 @@ const dielinePreview = document.getElementById('dielinePreview');
 const dielineInfo = document.getElementById('dielineInfo');
 const dielineMeta = document.getElementById('dielineMeta');
 const dielineDownload = document.getElementById('dielineDownload');
+const dielineBoxType = document.getElementById('dielineBoxType');
 
 let dielineDxfUrl = null;
+let dielineBoxTypes = [];
+
+function dielineToggleParams() {
+  const bt = dielineBoxTypes.find(t => t.id === dielineBoxType.value);
+  const is0201 = dielineBoxType.value === 'FEFCO_0201';
+  const hasFlaps = !!bt && bt.params.includes('top_flap');
+  document.getElementById('dielineCorrugatedRow').classList.toggle('hidden', !is0201);
+  document.getElementById('dielineFlapRow').classList.toggle('hidden', !hasFlaps);
+}
+
+(async () => {
+  try {
+    const resp = await apiFetch('/api/dieline/types');
+    const data = await resp.json();
+    if (data.ok) {
+      dielineBoxTypes = data.box_types || [];
+      dielineBoxType.innerHTML = dielineBoxTypes
+        .map(t => `<option value="${t.id}">${escapeHtml(t.label)}</option>`).join('');
+      dielineToggleParams();
+    }
+  } catch (e) { /* 默认 0201 */ }
+})();
+dielineBoxType.addEventListener('change', dielineToggleParams);
 
 dielineBtn.addEventListener('click', async () => {
   const L = parseFloat(document.getElementById('dielineL').value);
@@ -1996,11 +2020,16 @@ dielineBtn.addEventListener('click', async () => {
   }
   const body = {
     L_mm: L, W_mm: W, H_mm: H,
+    box_type: dielineBoxType.value,
     flute: document.getElementById('dielineFlute').value,
     material: document.getElementById('dielineMaterial').value,
   };
   const glue = parseFloat(document.getElementById('dielineGlue').value);
   if (glue > 0) body.glue_flap = glue;
+  const tf = parseFloat(document.getElementById('dielineTopFlap').value);
+  if (tf > 0) body.top_flap = tf;
+  const bf = parseFloat(document.getElementById('dielineBottomFlap').value);
+  if (bf > 0) body.bottom_flap = bf;
 
   dielineBtn.disabled = true;
   dielineBtn.querySelector('.btn-text').classList.add('hidden');

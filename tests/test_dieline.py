@@ -49,3 +49,55 @@ def test_dieline_dxf_download():
 
 def test_dieline_download_missing():
     assert client.get("/api/dieline/download/nope.dxf").status_code == 404
+
+
+def test_dieline_types_endpoint():
+    """盒型清单:0201 + 7 种折叠卡纸盒,含参数声明。"""
+    d = client.get("/api/dieline/types").get_json()
+    assert d["ok"]
+    ids = [t["id"] for t in d["box_types"]]
+    assert "FEFCO_0201" in ids and "RECTANGULAR" in ids and "SLEEVE" in ids
+    rect = next(t for t in d["box_types"] if t["id"] == "RECTANGULAR")
+    assert {"L_mm", "W_mm", "H_mm", "top_flap", "bottom_flap"} <= set(rect["params"])
+
+
+def test_dieline_carton_rectangular():
+    """矩形纸盒 100×80×150 → blank 宽 = 粘口 + 2*(depth+width) = 15+2*(100+80)=375。"""
+    r = client.post("/api/dieline", json={
+        "L_mm": 100, "W_mm": 80, "H_mm": 150,
+        "box_type": "RECTANGULAR", "glue_flap": 15, "top_flap": 40, "bottom_flap": 40,
+    })
+    d = r.get_json()
+    assert d["ok"]
+    assert d["data"]["box_type"] == "FOLD_CARTON"
+    assert d["data"]["blank"] == [375.0, 230.0]   # 15+2*(100+80), 40+150+40
+    assert d["data"]["n_crease"] == 12
+    assert "<svg" in d["data"]["svg"]
+    assert d["data"]["errors"] == []
+
+
+def test_dieline_carton_sleeve_no_flaps():
+    """套筒无摇盖:无上下折线。"""
+    r = client.post("/api/dieline", json={
+        "L_mm": 100, "W_mm": 80, "H_mm": 150, "box_type": "SLEEVE", "glue_flap": 15,
+    })
+    d = r.get_json()
+    assert d["ok"]
+    assert d["data"]["blank"][1] == 150.0          # 仅 body 高
+    assert d["data"]["n_crease"] == 4              # 1 粘口 + 3 面板间,无上下折线
+
+
+def test_dieline_carton_mailer_5_panels():
+    """邮递盒 5 面板:宽 = 粘口 + 2*0.45h + 2*w + h。"""
+    r = client.post("/api/dieline", json={
+        "L_mm": 100, "W_mm": 80, "H_mm": 150, "box_type": "MAILER", "glue_flap": 15,
+    })
+    d = r.get_json()
+    assert d["ok"]
+    assert d["data"]["blank"][0] == 15 + 2 * (0.45 * 150) + 2 * 80 + 150
+    assert d["data"]["n_crease"] == 15             # 1+4+5+5
+
+
+def test_dieline_carton_unknown_style():
+    r = client.post("/api/dieline", json={"L_mm": 100, "W_mm": 80, "H_mm": 150, "box_type": "NO_SUCH"})
+    assert r.status_code == 400

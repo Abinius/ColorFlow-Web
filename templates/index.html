@@ -782,16 +782,20 @@
           </div>
         </section>
 
-        <!-- Tab: 刀板图（0201 参数化） -->
+        <!-- Tab: 刀板图（0201 + 折叠卡纸盒 参数化） -->
         <section class="tab-content" id="tab-dieline">
           <div class="card">
             <div class="card-header">
-              <h2>刀板图 · FEFCO 0201</h2>
-              <p class="card-desc">输入内尺寸生成瓦楞纸箱展开刀板，红=切痕 / 蓝=压痕，DXF 1:1 毫米</p>
+              <h2>刀板图</h2>
+              <p class="card-desc">盒型参数 → 展开刀板，红=切痕 / 蓝=压痕，DXF 1:1 毫米</p>
             </div>
             <div class="trace-layout">
               <div class="trace-input">
                 <div class="params">
+                  <div class="param-row">
+                    <label>盒型</label>
+                    <select id="dielineBoxType"></select>
+                  </div>
                   <div class="param-row">
                     <label>长 L</label>
                     <input type="number" id="dielineL" min="20" step="1" value="200" placeholder="mm" />
@@ -801,6 +805,10 @@
                   <div class="param-row">
                     <label>高 H</label>
                     <input type="number" id="dielineH" min="20" step="1" value="80" placeholder="mm" />
+                    <label>粘口</label>
+                    <input type="number" id="dielineGlue" min="0" step="1" placeholder="默认" />
+                  </div>
+                  <div class="param-row" id="dielineCorrugatedRow">
                     <label>楞型</label>
                     <select id="dielineFlute">
                       <option value="A">A 楞</option>
@@ -808,15 +816,17 @@
                       <option value="C">C 楞</option>
                       <option value="E">E 楞</option>
                     </select>
-                  </div>
-                  <div class="param-row">
                     <label>材质</label>
                     <select id="dielineMaterial">
                       <option value="corrugated" selected>瓦楞纸板</option>
                       <option value="cardboard">卡纸</option>
                     </select>
-                    <label>粘口</label>
-                    <input type="number" id="dielineGlue" min="0" step="1" placeholder="默认" />
+                  </div>
+                  <div class="param-row" id="dielineFlapRow">
+                    <label>上摇盖</label>
+                    <input type="number" id="dielineTopFlap" min="0" step="1" placeholder="默认" />
+                    <label>下摇盖</label>
+                    <input type="number" id="dielineBottomFlap" min="0" step="1" placeholder="默认" />
                   </div>
                 </div>
                 <button class="btn btn-primary" id="dielineBtn">

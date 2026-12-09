@@ -819,6 +819,24 @@ def export_print():
 
 # === 刀板图(Dieline)===
 
+# 前端可选的盒型及其参数(0201 瓦楞 + 7 种折叠卡纸盒,参数由后端声明,单一来源)
+DIELINE_BOX_TYPES = [
+    {"id": "FEFCO_0201", "label": "0201 普通箱(瓦楞)", "params": ["L_mm", "W_mm", "H_mm", "flute", "material", "glue_flap"]},
+    {"id": "RECTANGULAR", "label": "矩形纸盒", "params": ["L_mm", "W_mm", "H_mm", "glue_flap", "top_flap", "bottom_flap"]},
+    {"id": "CUBE", "label": "立方体盒", "params": ["L_mm", "W_mm", "H_mm", "glue_flap", "top_flap", "bottom_flap"]},
+    {"id": "STRAIGHT_TUCK", "label": "直扣底纸盒", "params": ["L_mm", "W_mm", "H_mm", "glue_flap", "top_flap", "bottom_flap"]},
+    {"id": "REVERSE_TUCK", "label": "反扣底纸盒", "params": ["L_mm", "W_mm", "H_mm", "glue_flap", "top_flap", "bottom_flap"]},
+    {"id": "SLEEVE", "label": "套筒(无摇盖)", "params": ["L_mm", "W_mm", "H_mm", "glue_flap"]},
+    {"id": "MAILER", "label": "邮递盒", "params": ["L_mm", "W_mm", "H_mm", "glue_flap", "top_flap", "bottom_flap"]},
+    {"id": "TRIANGULAR", "label": "三角封口盒", "params": ["L_mm", "W_mm", "H_mm", "glue_flap", "top_flap", "bottom_flap"]},
+]
+
+
+@app.route("/api/dieline/types", methods=["GET"])
+def dieline_types():
+    """可用盒型及参数清单(前端据此渲染表单)。"""
+    return jsonify({"ok": True, "box_types": DIELINE_BOX_TYPES})
+
 
 def _dieline_out_dir() -> str:
     d = os.path.join(os.getenv("COLORFLOW_OUTPUT_DIR", "/tmp/colorflow-output"), "dieline")
@@ -846,6 +864,8 @@ def dieline():
             profile_id=data.get("profile_id", DEFAULT_PROFILE),
             material=data.get("material", "corrugated"),
             gsm=data.get("gsm"),
+            top_flap=data.get("top_flap") or None,
+            bottom_flap=data.get("bottom_flap") or None,
         )
     except Exception as e:  # noqa: BLE001 —— 确定性几何错误/未知盒型,直接反馈
         return jsonify({"error": f"刀板图生成失败: {e}"}), 400
