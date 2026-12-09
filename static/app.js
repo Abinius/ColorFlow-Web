@@ -362,17 +362,32 @@ if (clearApiKeyBtn) {
   });
 }
 
-// === Tab Navigation ===
+// === Tab Navigation（hash 路由：Tab 同步到 URL，刷新/前进后退恢复） ===
+function switchTab(tabId) {
+  const tab = document.querySelector('.tab[data-tab="' + tabId + '"]');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+  // 移动端点击导航后自动收起抽屉
+  if (window.matchMedia('(max-width: 960px)').matches) closeSidebar();
+}
+
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-    // 移动端点击导航后自动收起抽屉
-    if (window.matchMedia('(max-width: 960px)').matches) closeSidebar();
+    switchTab(tab.dataset.tab);
+    if (location.hash !== '#' + tab.dataset.tab) location.hash = tab.dataset.tab;
   });
 });
+
+// 初始加载 + 浏览器前进后退：按 URL hash 恢复 Tab，无/非法 hash 回默认
+function restoreTab() {
+  const id = location.hash.replace('#', '');
+  switchTab(document.querySelector('.tab[data-tab="' + id + '"]') ? id : 'trace');
+}
+restoreTab();
+window.addEventListener('hashchange', restoreTab);
 
 // === Cutout（位图抠图） ===
 const cutoutUploadZone = document.getElementById('cutoutUploadZone');
