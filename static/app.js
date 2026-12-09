@@ -1128,7 +1128,7 @@ async function loadGenBackends() {
       if (!data.success) {
         list.innerHTML = '<div class="key-empty">加载失败</div>';
       } else if (!avail.length) {
-        list.innerHTML = '<div class="key-empty">未配置任何生图后端 Key · 请在下方配置</div>';
+        list.innerHTML = '<div class="key-empty">未配置任何生图后端 Key</div>';
       } else {
         list.innerHTML = backends.map(b => {
           const dot = ico(b.available ? 'check' : 'close', 'dot-ico ' + (b.available ? 'ok' : 'no'));

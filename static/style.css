@@ -355,12 +355,6 @@ body {
   margin-top: 12px;
   flex-wrap: wrap;
 }
-.settings-desc {
-  font-size: 13px;
-  font-weight: 330;
-  color: var(--muted);
-  margin: 0 0 10px 0;
-}
 .settings-action-btn {
   width: auto;
   justify-content: flex-start;
@@ -1178,7 +1172,6 @@ body {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   color: var(--ink); outline: none;
 }
-.key-modal-hint { font-size: 12px; color: var(--muted); }
 
 /* === Key 输入框（大模型 API 设置 / MCP API Key）=== */
 .key-input {
@@ -1707,24 +1700,6 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.gen-env-hint {
-  font-size: 12px;
-  line-height: 1.8;
-  color: var(--muted);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  padding: 12px;
-  background: var(--surface-soft);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--hairline-soft);
-}
-.gen-env-hint code {
-  background: var(--canvas);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
-  padding: 1px 6px;
-  color: var(--ink);
-  font-size: 11px;
 }
 
 /* LLM Key Store */

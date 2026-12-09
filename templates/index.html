@@ -132,19 +132,19 @@
           <nav class="settings-nav">
             <div class="settings-nav-group">
               <button class="settings-nav-item active" data-nav="general">
-                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 1a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="currentColor"/><path d="M6.5 1.5l-.5 1.2-1.3.3-.8-1L2.5 3l.3 1.3-1 .8-1.2-.5L0 6l1.2.5.5 1.2-.3 1.3-1 .8L1 11l1.3-.3.8 1 1.2-.5.5-1.2 1.3-.3.8 1L7 14.5l.5-1.2 1.3-.3.8 1L11 13l-.3-1.3 1-.8 1.2.5L14 10l-1.2-.5-.5-1.2.3-1.3 1-.8L13 5l-1.3.3-.8-1-1.2.5-.5 1.2-1.3.3-.8-1L7 1.5z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M3.8 12.2l1.1-1.1M11.1 4.9l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
                 通用
               </button>
               <button class="settings-nav-item" data-nav="apikey">
-                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="10" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 5V3.5a1.5 1.5 0 0 1 3 0V5M12 8h1.5a1.5 1.5 0 0 1 0 3H12M14.5 5.5L15.2 4.8a.8.8 0 0 1 1.1 1.1l-.7.7M15.2 11.2l.7.7a.8.8 0 0 1-1.1 1.1l-.7-.7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.4" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8.3 8h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11.4 8v2.1M13.3 8v1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
                 API Key
               </button>
               <button class="settings-nav-item" data-nav="mcp">
-                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v4H3zM3 8h4v4H3zM9 8h4v4H9z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5v2.5M10.5 2.5v2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><rect x="4" y="5" width="8" height="4.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 9.2V12M6.3 13.5h3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
                 MCP 接入
               </button>
               <button class="settings-nav-item" data-nav="llm">
-                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 7.5 8.5 8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 2.2 7.5 4.9 10.2 5.9 7.5 6.9 6.5 9.6 5.5 6.9 2.8 5.9 5.5 4.9z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 9.5 12.1 11.1 13.7 11.7 12.1 12.3 11.5 13.9 10.9 12.3 9.3 11.7 10.9 11.1z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
                 大模型 API
               </button>
             </div>
@@ -153,7 +153,6 @@
           <div class="settings-content">
             <div class="settings-page active" id="nav-general">
               <div class="settings-section">
-                <p class="settings-desc">重新启动 ColorFlow 服务（杀掉旧进程，拉起新实例）</p>
                 <button class="btn btn-primary settings-action-btn" id="restartBtn">
                   <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5A5 5 0 0 1 11.5 4 5 5 0 0 1 13 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 4v3.5h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 12v-3.5h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   重启服务
@@ -161,13 +160,11 @@
                 <p class="settings-hint" id="restartHint"></p>
               </div>
               <div class="settings-section">
-                <p class="settings-desc">清除浏览器本地保存的 API Key</p>
                 <button class="btn btn-small btn-secondary settings-action-btn" id="clearApiKeyBtn">清除本地 Key</button>
               </div>
             </div>
             <div class="settings-page" id="nav-apikey">
               <div class="settings-section">
-                <p class="settings-desc">生成 Key 后，前端请求和 MCP 接入共用同一把钥匙</p>
                 <button class="btn btn-primary settings-action-btn" id="generateKeyBtn">+ 生成新 Key</button>
               </div>
               <div class="key-list" id="keyList">
@@ -178,13 +175,11 @@
                   <div class="key-modal-title"><svg class="lbl-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.6 6.4 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Key 已生成（仅显示一次）</div>
                   <input type="text" id="newKeyDisplay" class="key-display-input" readonly />
                   <button class="btn btn-small btn-primary" id="copyNewKeyBtn">复制 Key</button>
-                  <div class="key-modal-hint">MCP 配置已自动填充 → 「MCP 接入」标签可直接复制</div>
                 </div>
               </div>
             </div>
             <div class="settings-page" id="nav-mcp">
               <div class="settings-section">
-                <p class="settings-desc">复制下方 JSON 到 Claude Code / Cursor 的 .mcp.json</p>
                 <pre class="mcp-config-block" id="mcpConfig">{
   "mcpServers": {
     "colorflow": {
@@ -199,8 +194,7 @@
                 <button class="btn btn-small btn-primary" id="copyMcpConfigBtn">复制配置</button>
               </div>
               <div class="settings-section">
-                <p class="settings-desc">MCP API Key（用于 MCP Server 鉴权，与 API Key 标签生成的 Key 共用）</p>
-                <input type="password" id="mcpApiKeyInput" class="key-input" placeholder="cfk_xxxxxxxx（可选，留空则 MCP 无鉴权）" />
+                <input type="password" id="mcpApiKeyInput" class="key-input" placeholder="cfk_xxx（可选）" />
                 <div class="key-input-actions">
                   <button class="btn btn-small btn-secondary" id="mcpApiKeySaveBtn">保存</button>
                   <button class="btn btn-small btn-secondary" id="mcpApiKeyToggle">显示</button>
@@ -208,7 +202,6 @@
                 </div>
               </div>
               <div class="settings-section">
-                <p class="settings-desc">可用工具（16 个）</p>
                 <div class="mcp-tools-list">
                   <span class="mcp-tool-tag">trace_image</span>
                   <span class="mcp-tool-tag">cutout</span>
@@ -232,28 +225,14 @@
             <div class="settings-page" id="nav-llm">
               <!-- 生图后端状态 -->
               <div class="settings-section">
-                <p class="settings-desc">生图后端状态 · 按 Key 自动发现，backend=auto 按优先级降级（火山→fal→ComfyUI）</p>
                 <div class="gen-backends-list" id="genBackendsList">
                   <div class="key-empty">加载中...</div>
                 </div>
               </div>
               <!-- Key + 模型配置 -->
               <div class="settings-section">
-                <p class="settings-desc">大模型 API Key 管理 · 保存即生效、重启不丢（生图 / 图→prompt / Prompt 优化 共用）</p>
                 <div class="llm-key-list" id="llmKeyList">
                   <div class="key-empty">加载中...</div>
-                </div>
-              </div>
-              <!-- 环境变量备选 -->
-              <div class="settings-section">
-                <p class="settings-desc">未配置 Key 时自动降级 mock（不报错）；环境变量同样可用，优先级低于设置页</p>
-                <div class="gen-env-hint">
-                  <code>OPENAI_API_KEY</code> · OpenAI Vision + 优化（gpt-4o，默认）<br/>
-                  <code>ANTHROPIC_API_KEY</code> · Anthropic Claude（备选 VLM）<br/>
-                  <code>VOLCANO_API_KEY</code> · 火山方舟 Seedream（生图默认）<br/>
-                  <code>FAL_KEY</code> · fal.ai（海外生图）<br/>
-                  <code>COMFYUI_URL</code> · 本地 ComfyUI（可选装）<br/>
-                  <code>VOLCANO_MODEL</code> / <code>FAL_MODEL</code> · 模型名覆盖
                 </div>
               </div>
             </div>
