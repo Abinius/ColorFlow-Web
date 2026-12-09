@@ -2007,7 +2007,8 @@ function dielineToggleParams() {
   const bt = dielineBoxTypes.find(t => t.id === dielineBoxType.value);
   const is0201 = dielineBoxType.value === 'FEFCO_0201';
   const hasFlaps = !!bt && bt.params.includes('top_flap');
-  document.getElementById('dielineCorrugatedRow').classList.toggle('hidden', !is0201);
+  document.getElementById('dielineFluteField').classList.toggle('hidden', !is0201);
+  document.getElementById('dielineMaterialField').classList.toggle('hidden', !is0201);
   document.getElementById('dielineFlapRow').classList.toggle('hidden', !hasFlaps);
 }
 

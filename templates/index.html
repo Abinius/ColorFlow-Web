@@ -795,37 +795,51 @@
                     <label>盒型</label>
                     <select id="dielineBoxType"></select>
                   </div>
-                  <div class="param-row">
-                    <label>长 L</label>
-                    <input type="number" id="dielineL" min="20" step="1" value="200" placeholder="mm" />
-                    <label>宽 W</label>
-                    <input type="number" id="dielineW" min="20" step="1" value="150" placeholder="mm" />
+                  <div class="param-trio">
+                    <div class="field">
+                      <label>长 L</label>
+                      <input type="number" id="dielineL" min="20" step="1" value="200" placeholder="mm" />
+                    </div>
+                    <div class="field">
+                      <label>宽 W</label>
+                      <input type="number" id="dielineW" min="20" step="1" value="150" placeholder="mm" />
+                    </div>
+                    <div class="field">
+                      <label>高 H</label>
+                      <input type="number" id="dielineH" min="20" step="1" value="80" placeholder="mm" />
+                    </div>
                   </div>
-                  <div class="param-row">
-                    <label>高 H</label>
-                    <input type="number" id="dielineH" min="20" step="1" value="80" placeholder="mm" />
-                    <label>粘口</label>
-                    <input type="number" id="dielineGlue" min="0" step="1" placeholder="默认" />
+                  <div class="param-trio">
+                    <div class="field">
+                      <label>粘口</label>
+                      <input type="number" id="dielineGlue" min="0" step="1" placeholder="默认" />
+                    </div>
+                    <div class="field" id="dielineFluteField">
+                      <label>楞型</label>
+                      <select id="dielineFlute">
+                        <option value="A">A 楞</option>
+                        <option value="B" selected>B 楞</option>
+                        <option value="C">C 楞</option>
+                        <option value="E">E 楞</option>
+                      </select>
+                    </div>
+                    <div class="field" id="dielineMaterialField">
+                      <label>材质</label>
+                      <select id="dielineMaterial">
+                        <option value="corrugated" selected>瓦楞纸板</option>
+                        <option value="cardboard">卡纸</option>
+                      </select>
+                    </div>
                   </div>
-                  <div class="param-row" id="dielineCorrugatedRow">
-                    <label>楞型</label>
-                    <select id="dielineFlute">
-                      <option value="A">A 楞</option>
-                      <option value="B" selected>B 楞</option>
-                      <option value="C">C 楞</option>
-                      <option value="E">E 楞</option>
-                    </select>
-                    <label>材质</label>
-                    <select id="dielineMaterial">
-                      <option value="corrugated" selected>瓦楞纸板</option>
-                      <option value="cardboard">卡纸</option>
-                    </select>
-                  </div>
-                  <div class="param-row" id="dielineFlapRow">
-                    <label>上摇盖</label>
-                    <input type="number" id="dielineTopFlap" min="0" step="1" placeholder="默认" />
-                    <label>下摇盖</label>
-                    <input type="number" id="dielineBottomFlap" min="0" step="1" placeholder="默认" />
+                  <div class="param-trio" id="dielineFlapRow">
+                    <div class="field">
+                      <label>上摇盖</label>
+                      <input type="number" id="dielineTopFlap" min="0" step="1" placeholder="默认" />
+                    </div>
+                    <div class="field">
+                      <label>下摇盖</label>
+                      <input type="number" id="dielineBottomFlap" min="0" step="1" placeholder="默认" />
+                    </div>
                   </div>
                 </div>
                 <button class="btn btn-primary" id="dielineBtn">

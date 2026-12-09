@@ -586,6 +586,19 @@ body {
 
 .param-row { display: flex; align-items: center; gap: 12px; }
 
+/* 紧凑字段组:一行放 2-3 个"标签在上/输入在下"的字段,等分宽度 */
+.param-trio { display: flex; gap: 10px; align-items: flex-end; }
+.param-trio .field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.param-trio .field label {
+  font-size: 13px;
+  font-weight: 330;
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 0;
+}
+.param-trio .field select,
+.param-trio .field input[type="number"] { width: 100%; min-height: 40px; padding: 7px 10px; }
+
 .param-row label {
   font-size: 16px;
   font-weight: 330;
