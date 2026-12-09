@@ -1,11 +1,11 @@
-// 刀板图 3D 折叠预览：0201 面板链(L,W,L,W)+8 摇盖，单参数 p 驱动铰链角。
-// 尺寸来自 PackAgent(manufacturing_dims + flap_depth)；3D 拓扑为 0201 标准构造。
+// 刀板图 3D 折叠预览：按后端 panels_3d 描述符(面板宽序列 + 摇盖深 + 高 + 颜色主题)构建。
+// 展开态(p=0)面板沿 X 依次排列,与平面刀板稿拓扑一致;单参数 p 驱动铰链角折叠。
 import * as THREE from 'three';
 
 let renderer = null, scene = null, camera = null;
 let root = null;                // 盒子根(居中)
-let panels = [];                // 4 个竖铰链链组
-let flaps = [];                 // 8 个摇盖组 {top, bottom}
+let panels = [];                // 竖铰链链组(逐面板)
+let flaps = [];                 // 摇盖组 {top, bottom}，无摇盖则为 null
 let container = null;
 let started = false;
 
@@ -13,8 +13,21 @@ let rotY = 0, rotX = 0;   // 默认正视图(2D 展开直看)
 let dist = 2.6;
 let dragging = false, px = 0, py = 0;
 
-const FOLD_ANGLE = Math.PI / 2;                 // 竖铰链 90°(4×90=360 闭合)
+const FOLD_ANGLE = Math.PI / 2;                 // 竖铰链 90°(闭合)
 const FLAP_ANGLE = 75 * Math.PI / 180;          // 摇盖内折 75°
+
+// 各盒型主题配色:主面板 / 副面板(交替)两组,区分瓦楞与各折叠卡纸盒。
+const THEMES = {
+  corrugated:  [0xd8c7a6, 0xc9b48c],   // 瓦楞:牛皮纸暖棕
+  rectangular: [0xe8e4dc, 0xd6d0c4],   // 矩形卡纸盒:米白
+  cube:        [0xdfe7ec, 0xc7d3db],   // 立方体:冷灰蓝
+  straight_tuck: [0xe9e2d0, 0xd9cfb6], // 直扣底:浅驼
+  reverse_tuck:  [0xe3dde6, 0xd0c7d6], // 反扣底:淡紫灰
+  sleeve:      [0xe6e0d2, 0xd4cbb7],   // 套筒:亚麻
+  mailer:      [0xd6e0d2, 0xc0cdbf],   // 邮递盒:灰绿
+  triangular:  [0xefe0d4, 0xe0cdbb],   // 三角封口:浅珊瑚
+  carton:      [0xe8e4dc, 0xd6d0c4],
+};
 
 function panelMesh(w, h, t, color) {
   const mesh = new THREE.Mesh(
@@ -28,38 +41,47 @@ function panelMesh(w, h, t, color) {
   return mesh;
 }
 
-function buildBox(L, W, H, fd, colors) {
-  const t = 0.02;                      // 板厚(归一化)
-  const widths = [L, W, L, W];
+// 按描述符构建面板链:desc={height, glue, flap, widths[], theme}
+function buildBox(desc) {
+  const t = 0.02;                      // 板厚(归一化前用原始比例)
+  const colors = THEMES[desc.theme] || THEMES.carton;
   const root = new THREE.Group();
   const panels = [];
   const flaps = [];
   let parent = root;
-  for (let i = 0; i < 4; i++) {
-    const w = widths[i];
+  const seq = [];                      // [{w, hasFlap}]，粘口在最左(无摇盖)
+  if (desc.glue > 0) seq.push({ w: desc.glue, hasFlap: false });
+  for (const w of desc.widths) seq.push({ w, hasFlap: desc.flap > 0 });
+
+  seq.forEach((s, i) => {
     const g = new THREE.Group();
-    if (i > 0) g.position.set(widths[i - 1], 0, 0);   // 挂在前一面板右缘
-    const mesh = panelMesh(w, H, t, colors[i % colors.length]);
-    mesh.position.set(w / 2, H / 2, 0);
+    if (i > 0) g.position.set(seq[i - 1].w, 0, 0);   // 挂在前一面板右缘
+    const col = colors[i % colors.length];
+    const mesh = panelMesh(s.w, desc.height, t, col);
+    mesh.position.set(s.w / 2, desc.height / 2, 0);
     g.add(mesh);
-    // 上摇盖：铰链在面板顶缘，绕 X 内折(-φ)
-    const ft = new THREE.Group();
-    ft.position.set(0, H, 0);
-    const ftm = panelMesh(w, fd, t, colors[i % colors.length]);
-    ftm.position.set(w / 2, fd / 2, 0);
-    ft.add(ftm);
-    g.add(ft);
-    // 下摇盖：铰链在面板底缘，绕 X 内折(+φ)
-    const fb = new THREE.Group();
-    const fbm = panelMesh(w, fd, t, colors[i % colors.length]);
-    fbm.position.set(w / 2, -fd / 2, 0);
-    fb.add(fbm);
-    g.add(fb);
+    let pair = null;
+    if (s.hasFlap) {
+      // 上摇盖：铰链在面板顶缘，绕 X 内折(-φ)
+      const ft = new THREE.Group();
+      ft.position.set(0, desc.height, 0);
+      const ftm = panelMesh(s.w, desc.flap, t, col);
+      ftm.position.set(s.w / 2, desc.flap / 2, 0);
+      ft.add(ftm);
+      g.add(ft);
+      // 下摇盖：铰链在面板底缘，绕 X 内折(+φ)
+      const fb = new THREE.Group();
+      const fbm = panelMesh(s.w, desc.flap, t, col);
+      fbm.position.set(s.w / 2, -desc.flap / 2, 0);
+      fb.add(fbm);
+      g.add(fb);
+      pair = { top: ft, bottom: fb };
+    }
     parent.add(g);
     parent = g;
     panels.push(g);
-    flaps.push({ top: ft, bottom: fb });
-  }
+    flaps.push(pair);
+  });
   return { root, panels, flaps };
 }
 
@@ -67,7 +89,7 @@ function setFold(p) {
   const theta = p * FOLD_ANGLE;
   const phi = p * FLAP_ANGLE;
   for (let i = 0; i < panels.length; i++) panels[i].rotation.y = i === 0 ? 0 : theta;
-  for (const f of flaps) { f.top.rotation.x = -phi; f.bottom.rotation.x = phi; }
+  for (const f of flaps) if (f) { f.top.rotation.x = -phi; f.bottom.rotation.x = phi; }
 }
 
 function resize() {
@@ -152,10 +174,21 @@ function bindOrbit() {
 
 export function renderDieline3D(data, el, sliderEl) {
   container = el;
-  const [L, W, H] = data.manufacturing_dims;
-  const fd = data.flap_depth || W / 2;
-  const maxD = Math.max(L, W, H) || 1;
-  const Ln = L / maxD, Wn = W / maxD, Hn = H / maxD, fn = fd / maxD;
+  const desc = data.panels_3d;
+  if (!desc || !Array.isArray(desc.widths) || !desc.widths.length) {
+    // 兜底：无描述符时不渲染 3D(理论上不会发生)
+    el.innerHTML = '<div class="svg-placeholder">3D 预览不可用</div>';
+    return;
+  }
+  // 归一化：面板高/宽/摇盖/粘口统一除以最大跨度
+  const maxD = Math.max(desc.height, ...desc.widths, desc.flap, desc.glue) || 1;
+  const nDesc = {
+    height: desc.height / maxD,
+    glue: desc.glue / maxD,
+    flap: desc.flap / maxD,
+    widths: desc.widths.map(w => w / maxD),
+    theme: desc.theme,
+  };
 
   if (!renderer) {
     el.innerHTML = '';              // 清掉占位文字
@@ -174,8 +207,7 @@ export function renderDieline3D(data, el, sliderEl) {
     if (!started) { started = true; animate(); }
   }
   if (root) scene.remove(root);
-  const colors = [0xe6dfcf, 0xd9cfb8, 0xe6dfcf, 0xd9cfb8];
-  const built = buildBox(Ln, Wn, Hn, fn, colors);
+  const built = buildBox(nDesc);
   root = built.root;
   panels = built.panels;
   flaps = built.flaps;

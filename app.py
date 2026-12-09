@@ -884,6 +884,7 @@ def dieline():
             "manufacturing_dims": ann.get("manufacturing_dims_mm"),
             "flap_depth": ann.get("flap_depth_mm"),
             "glue_flap": ann.get("glue_flap_mm"),
+            "panels_3d": ann.get("panels_3d"),
             "net_blank_area_mm2": round(model.net_blank_area, 2),
             "layout_footprint_mm": list(model.layout_footprint),
             "grain_direction": ann.get("grain_direction"),

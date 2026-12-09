@@ -35,6 +35,33 @@ def _pos_num(v, name):
     return f
 
 
+def _panels_3d(ann):
+    """从 annotations 提取 3D 折叠描述符:面板宽序列 + 摇盖深 + 高 + 颜色主题。
+
+    展开态(p=0)与平面刀板稿拓扑一致:面板沿 X 依次排列,上下摇盖深度来自 flap_depth。
+    制造尺寸 mfg=[a,b,c]:0201/普通卡纸盒面板宽 [a,b,a,b]、高 c;邮递盒 5 面板
+    [0.45c,b,c,b,0.45c]。theme 驱动前端配色(瓦楞/各卡纸盒型不同)。
+    """
+    a, b, c = (float(x) for x in ann["manufacturing_dims_mm"])
+    flap = float(ann.get("flap_depth_mm") or 0)
+    glue = float(ann.get("glue_flap_mm") or 0)
+    box_type = ann.get("box_type")
+    style = ann.get("style")
+    if box_type == "FEFCO_0201":
+        widths, theme = [a, b, a, b], "corrugated"
+    elif style == "mailer":
+        widths, theme = [0.45 * c, b, c, b, 0.45 * c], "mailer"
+    else:
+        widths, theme = [a, b, a, b], (style or "carton")
+    return {
+        "height": c,
+        "glue": glue,
+        "flap": flap,
+        "widths": widths,
+        "theme": theme,
+    }
+
+
 def build_dieline(
     L,
     W,
@@ -71,6 +98,7 @@ def build_dieline(
             top_flap=float(top_flap) if top_flap else None,
             bottom_flap=float(bottom_flap) if bottom_flap else None,
         )
+        model.annotations["panels_3d"] = _panels_3d(model.annotations)
         return model, {}, render_svg(model)
 
     profile = boxlib.load_profile(profile_id)
@@ -93,4 +121,5 @@ def build_dieline(
     )
     model = boxlib.build_dieline(spec)
     model = struct_validate.validate_dieline(model, profile)
+    model.annotations["panels_3d"] = _panels_3d(model.annotations)
     return model, profile, render_svg(model)
