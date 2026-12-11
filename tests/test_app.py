@@ -50,11 +50,6 @@ class TestIndex:
         assert checks.get("colorflow_sdk") is True
         assert checks.get("rembg") is True
         assert checks.get("reportlab") is True
-        # 后端可用性应为列表
-        assert isinstance(checks.get("gen_backends"), list)
-        assert isinstance(checks.get("vision_backends"), list)
-        # vision mock 始终可用
-        assert "mock" in checks["vision_backends"]
 
     def test_healthz_unauthenticated(self, monkeypatch):
         """配置了 API Key 时 /healthz 仍公开（探针不应被拦截）"""

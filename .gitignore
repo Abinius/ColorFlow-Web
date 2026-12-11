@@ -31,3 +31,9 @@ models/u2net_human_seg.onnx
 
 # 补丁脚本下载的 NuGet 缓存包（可重新下载）
 patches/*.nupkg
+# Test artifacts
+cf_keys_test_*/
+pytest-of-*/
+tmp*/
+tmp*.png
+tmp*.pdf

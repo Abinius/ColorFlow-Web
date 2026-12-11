@@ -19,15 +19,11 @@ if _MODELS.exists() and not os.getenv("U2NET_HOME"):
 
 @pytest.fixture(autouse=True)
 def _isolate_keystores(tmp_path, monkeypatch):
-    """每个测试用独立临时文件承载 Key Store（API Key + LLM Key），测完自动还原。
+    """每个测试用独立临时文件承载 Key Store，测完自动还原。
 
-    采用 patch .path 方式：无论调用方是模块级导入（app.py 的 keystore）
-    还是函数内延迟导入（gen_backends 的 llm_keystore），都指向同一临时文件，
-    避免写入真实 ~/.colorflow/keys.json 与 llm_keys.json。
+    避免写入真实 ~/.colorflow/keys.json（此前导致设置页出现 sk-api-test 等脏数据）。
     """
     from colorflow_keys import keystore as _cf_ks
-    from llm_keys import llm_keystore as _llm_ks
 
     monkeypatch.setattr(_cf_ks, "path", str(tmp_path / "keys.json"))
-    monkeypatch.setattr(_llm_ks, "path", str(tmp_path / "llm_keys.json"))
     yield
