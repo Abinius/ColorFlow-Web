@@ -8,8 +8,8 @@
   <a href="https://www.python.org/downloads/"><img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white"></a>
   <a href="https://github.com/Abinius/ColorFlow-Web/releases"><img alt="Version" src="https://img.shields.io/github/v/tag/Abinius/ColorFlow-Web?sort=semver&label=release&color=blue"></a>
   <a href="https://github.com/Abinius/ColorFlow-Web/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Abinius/ColorFlow-Web/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests-212%20passed-brightgreen.svg">
-  <img alt="MCP Tools" src="https://img.shields.io/badge/MCP%20Tools-17-7B61FF">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-106%20passed-brightgreen.svg">
+  <img alt="MCP Tools" src="https://img.shields.io/badge/MCP%20Tools-11-7B61FF">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg">
   <img alt="GPU" src="https://img.shields.io/badge/GPU-0%20local%20inference-important.svg">
   <img alt="Stack" src="https://img.shields.io/badge/Stack-Flask%20%2F%20rembg%20%2F%20VTracer%20%2F%20Pantone-24423b.svg">
@@ -25,9 +25,9 @@
 
 包装、印刷、电商设计里，这条路通常要在 Photoshop（抠图）、Illustrator（描图）、Pantone 手册（对色）和排版工具（出血 / CMYK）之间来回切换，色差还得手工核算。ColorFlow Web 把它压成一条流水线：
 
-AI 生图（一句话出效果图）→ AI 抠图（透明 PNG）→ 矢量描图（SVG）→ Pantone 对色（色号 + ΔE 偏差）→ 印刷落地（含出血的 CMYK 印刷 PDF）。
+AI 抠图（透明 PNG）→ 矢量描图（SVG）→ Pantone 对色（色号 + ΔE 偏差）→ 印刷落地（含出血的 CMYK 印刷 PDF）。
 
-还能一键把彩色位图转 3D 灰度高度图 / 位移贴图（供 Blender、3D 打印使用）；需要自动化时，由 AI Agent 通过内置 MCP Server（17 工具） 调用同一套能力——人机共用一条产线。
+还能一键把彩色位图转 3D 灰度高度图 / 位移贴图（供 Blender、3D 打印使用）；需要自动化时，由 AI Agent 通过内置 MCP Server（11 工具） 调用同一套能力——人机共用一条产线。
 
 ## 功能
 
@@ -44,15 +44,7 @@ AI 生图（一句话出效果图）→ AI 抠图（透明 PNG）→ 矢量描�
 | **API Key 管理** | 设置页一键生成 / 撤销 Key，Web API 与 MCP 共用 |
 | **3D 灰度图** | 彩色位图 → 灰度高度图 / 位移贴图（8/16-bit），用于 3D 建模（Blender / 3D 打印 / 深度通道）+ 实时直方图 |
 | **服务重启** | 设置页「重启服务」按钮一键重启 Flask 实例 |
-| **AI 生图** | 一句话生成包装效果图（火山方舟 / fal.ai / ComfyUI 三后端 auto 降级，零本地 GPU），生成图直接送抠图 / 描图 / Pantone 流水线 |
-| **批量生图** | 一次提交多个 prompt（换行分隔）批量生成，异步任务 + 进度轮询 |
-| **图→prompt 反向闭环** | 上传参考图 → 多模态大模型（OpenAI gpt-4o / Claude / mock）自动描述 → 回填 prompt → 一键生图，完成「图→prompt→生图→描图→Pantone」全闭环 |
-| **Prompt 优化** | 「✨ 优化」一键把中文/短 prompt 增强为结构化英文（OpenAI，mock 降级）|
-| **行业模板库** | 12 个预制 prompt 模板 · 6 分类（奢侈品/食品/美妆/电子/文具/促销），支持参数化渲染 |
-| **模板市场** | 自定义模板 + 导入 / 导出 JSON |
-| **参考图库** | 保存/复用参考图（localStorage），点击即加载到反向闭环 |
-| **LLM API Key 管理** | 设置页持久化管理 5 家模型商（OpenAI/Claude/火山/fal/ComfyUI）的 Key + Base URL + **模型名**，保存即生效、重启不丢（不再硬编码 / 不依赖环境变量）|
-| **AI Agent 接入** | 内置 MCP Server（17 工具），Claude Code / Cursor 可直接调用 |
+| **AI Agent 接入** | 内置 MCP Server（11 工具），Claude Code / Cursor 可直接调用 |
 
 ## 第三方技术核心清单
 
@@ -69,7 +61,7 @@ ColorFlow Web 依赖的第三方技术与开源项目（按使用场景分类）
 | 矢量 SDK | [ColorFlow SDK](https://github.com/Abinius/ColorFlow) | git+ | — | 矢量描图/忽略白色/主色提取（本仓库核心引擎）|
 | PDF 输出 | [reportlab](https://www.reportlab.com/) | ≥4.0 | BSD | 印刷级 CMYK PDF 生成 |
 | SVG→PDF | [svglib](https://github.com/deeplook/svglib) | ≥1.5 | LGPL-3.0 | SVG 矢量图渲染进 PDF（export_print）|
-| MCP 协议 | [FastMCP](https://github.com/jlowin/fastmcp) | ≥2.0 | MIT | MCP Server（17 工具，Agent 标准接入）|
+| MCP 协议 | [FastMCP](https://github.com/jlowin/fastmcp) | ≥2.0 | MIT | MCP Server（11 工具，Agent 标准接入）|
 | 前端 | 原生 HTML + CSS + JS | — | — | 零框架依赖（无 React/Vue/构建链）|
 | 前端字体 | [Google Fonts: Inter + JetBrains Mono](https://fonts.google.com/) | — | OFL-1.1 | Figma DESIGN.md 设计规范的字体 |
 | 工作流 CI | [GitHub Actions](https://github.com/features/actions) | — | — | pytest + 产物（`.github/workflows/ci.yml`）|
@@ -112,104 +104,13 @@ start.bat
   https://gh.ddlc.top/https://github.com/danielgatis/rembg/releases/download/v0.0.0/silueta.onnx
   ```
 
-## AI 生图（GEN 适配器层）
+## 钥匙体系
 
-一句话生成包装效果图，**零本地 GPU**（调用云端图像大模型 API，本地仅做 Pillow 格式转码）。生成的 PNG 可直接送下游抠图 / 描图 / Pantone 流水线。
-
-### 后端（按优先级 auto 降级）
-
-| 后端 | 设置页 provider | 环境变量（备选） | 默认模型 |
-|------|----------------|-----------------|---------|
-| volcano | `火山方舟 · 即梦` | `VOLCANO_API_KEY` | `doubao-seedream-4-0-t2i` |
-| fal | `fal.ai` | `FAL_KEY` | `fal-ai/flux-pro/v1.1` |
-| comfyui | `本地 ComfyUI` | `COMFYUI_URL` | 本地工作流（URL 即配置） |
-
-**推荐配置方式：设置页 → 「大模型 API」→ 对应 provider 填 Key + Base URL + 模型名 → 保存**。Key 持久化到 `~/.colorflow/llm_keys.json`（0600），**保存即生效、重启不丢**，无需设置环境变量。
-
-模型名读取优先级：**设置页配置的 model → 环境变量（`VOLCANO_MODEL` / `FAL_MODEL`）→ 后端默认**。`backend=auto` 时按 `volcano → fal → comfyui` 探测，失败且 `retryable` 自动降级到下一后端，绝不假成功。
-
-### 可选环境变量
-
-```bash
-export GEN_DEFAULT_BACKEND=auto   # 默认后端（auto/volcano/fal/comfyui）
-export GEN_TIMEOUT=120            # 超时秒数
-export GEN_MAX_IMAGES=4           # 单次最多张数
-```
-
-### 示例
-
-```bash
-# AI 生图 → PNG（base64，同步版，适合生图 <30s）
-curl -X POST http://localhost:5000/api/generate \
-  -F "prompt=红色天地盖礼盒，烫金logo，哑光，电商白底" \
-  -F "backend=auto" \
-  -F "size=1024x1024"
-
-# AI 生图 → 异步任务（生图 10–60s 推荐，避免网关超时）
-JOB=$(curl -s -X POST http://localhost:5000/api/generate/jobs \
-  -F "prompt=红色天地盖礼盒，烫金logo" -F "backend=auto" | jq -r .job_id)
-curl http://localhost:5000/api/generate/jobs/$JOB
-# → {"status":"queued|running|done|failed", ...}  done 时携带 images
-
-# 查看已配置的生图后端
-curl http://localhost:5000/api/generate/backends
-```
-
-> 生成图为灵感稿，印刷请走右侧生产链路。无后端 Key 时返回 401 明确提示。
-> 前端 Tab 6 统一走任务模式（提交 → 轮询，2s 间隔，3 分钟超时），进度文案实时刷新。
-> 任务存储为进程内（单进程 Flask）；多 worker 生产部署需换共享存储（Redis/DB）。
-
-## 图→prompt（VISION 适配器层 · image2prompt 反向闭环）
-
-与 GEN 对称设计：上传一张图 → 多模态大模型描述 → 返回结构化英文 prompt，前端可直接回填到 GEN 提示词框。对应 [docs/03-工作流集成方案.md](docs/03-工作流集成方案.md) 方案 B（P1），补齐「图→prompt→生图→描图→Pantone→报价→ZIP」全闭环。
-
-### 后端（按优先级 auto 降级）
-
-| 后端 | 设置页 provider | 环境变量（备选） | 默认模型 |
-|------|----------------|-----------------|---------|
-| openai | `OpenAI` | `OPENAI_API_KEY` | `gpt-4o`（设置页可改）|
-| claude | `Anthropic Claude` | `ANTHROPIC_API_KEY` | `claude-sonnet-4-6`（设置页可改）|
-| mock | — | — | 零 Key 演示 / 测试，返回固定 prompt，不参与主链路 |
-
-`backend=auto` 时按 `openai → claude` 探测，**未配置任何真实 Key 时直接走 mock 降级**（不报错，`meta.fallback_from` 记录来源），绝不假成功。Key + 模型名同样通过设置页「大模型 API」持久化管理。
-
-### 可选环境变量
-
-```bash
-export VISION_DEFAULT_BACKEND=auto      # 默认后端（auto/openai/claude/mock）
-export VISION_MODEL_OPENAI=gpt-4o       # OpenAI 模型名
-export VISION_MODEL_CLAUDE=claude-sonnet-4-6
-export OPENAI_BASE_URL=...              # 兼容代理（如 Azure/OpenRouter）
-export ANTHROPIC_BASE_URL=...           # 兼容代理
-export VISION_MAX_TOKENS=300            # 单次输出 token 上限
-```
-
-### 示例
-
-```bash
-# 图→prompt（multipart form）
-curl -X POST http://localhost:5000/api/prompt/generate \
-  -F "image=@reference.png" \
-  -F "backend=auto" \
-  -F "lang=en" -F "style=product"
-# → {"success":true,"prompt":"a clean product render...","backend":"openai","elapsed_ms":3421}
-
-# 查看已配置的 Vision 后端
-curl http://localhost:5000/api/prompt/backends
-```
-
-> 红线：Key 仅存服务端（设置页 Key Store / 环境变量），不进前端；零本地 GPU；失败可降级不假成功。
-> 前端 Tab 6「反向闭环」上传区 → 「提取 prompt」按钮 → 自动回填 prompt 框并启用生成。
-> MCP 工具 `image_to_prompt` 与 `full_pipeline(image_path=...)` 支持一句话闭环。
-
-## 钥匙体系（两类 Key 分离）
-
-ColorFlow 有两把独立的钥匙，都存在服务端本地（均 0600 权限），互不混淆：
+ColorFlow 有一把独立的钥匙，存在服务端本地（0600 权限）：
 
 | 钥匙 | 存储文件 | 用途 | 生成方式 |
 |------|---------|------|---------|
 | **应用 API Key**（`cf_sk_*`）| `~/.colorflow/keys.json` | 前端请求 / MCP 接入鉴权（`x-api-key` 头）| 设置页 → 「生成新 Key」 |
-| **大模型 Key** | `~/.colorflow/llm_keys.json` | 生图 / 图→prompt / Prompt 优化 调用第三方大模型 | 设置页 → 「大模型 API」→ 对应 provider |
 
 ### 应用 API Key（`cf_sk_*`）
 
@@ -218,16 +119,6 @@ ColorFlow 有两把独立的钥匙，都存在服务端本地（均 0600 权限�
 - 支持多个 Key，每个可命名 / 撤销
 - 撤销后即时生效，所有请求立即被拒
 - 首次无 Key 时全部开放（本地开发模式）
-
-### 大模型 API Key（`llm_keys.json`）
-
-设置页 → 「大模型 API」（合并页：生图后端状态 + Key 配置 + 环境变量备选）→ 每个 provider 可填：
-
-- **Key**：火山方舟 / fal.ai / OpenAI / Claude 的 API Key；ComfyUI 填 `http://127.0.0.1:8188`
-- **Base URL**：可选，兼容代理（Azure/OpenRouter）
-- **模型名**：可选，覆盖该后端默认模型（如 `doubao-seedream-4-0-t2i` / `gpt-4o` / `flux-pro`）
-
-保存即生效、重启不丢；读取优先级：**设置页 → 环境变量 → 后端默认**。删除 Key 后自动回退到环境变量 / mock 降级。
 
 ### 环境变量（向后兼容）
 
@@ -298,7 +189,7 @@ curl -X POST http://localhost:5000/api/restart
 }
 ```
 
-### 可用工具（17 个）
+### 可用工具（11 个）
 
 | Tool | 说明 | 关键参数 |
 |------|------|---------|
@@ -313,12 +204,6 @@ curl -X POST http://localhost:5000/api/restart
 | `export_print` | 位图 → 印刷级 CMYK PDF | width_mm, height_mm, bleed_mm, mode |
 | `export_pantone_pdf` | 色卡 / 匹配报告 PDF | export_type（swatch / report / palette）, 颜色数据 |
 | `greyscale3d` | 位图 → 3D 灰度高度图 / 位移贴图 | invert, contrast, gamma, smooth, auto_levels, bit_depth |
-| `generate_image` | AI 生成包装效果图（零本地 GPU）| prompt, backend（auto 降级）, ref_image_path, size, n |
-| `image_to_prompt` | 图→prompt 反向闭环（OpenAI/Claude/mock，auto 降级）| image_path, backend, lang, style, model |
-| `full_pipeline` | 一句话：生图→抠图→描图→Pantone→报价→ZIP | prompt **或** image_path（图→prompt 自动推导）, width_mm, height_mm, qty, colors, backend, vision_backend |
-| `prompt_templates` | 列出行业预制 prompt 模板（按分类分组）| category, search |
-| `prompt_render` | 渲染模板 → 完整英文 prompt | template_id, params（JSON 字符串）|
-| `prompt_optimize` | 优化用户 prompt → 增强版英文 prompt | prompt, backend（auto/openai/mock）|
 
 ### Agent 调用示例
 
@@ -344,21 +229,6 @@ Agent: 调用 export_pantone_pdf(export_type="swatch", name="485 C",
 Agent: 调用 greyscale3d("D:/object.jpg", invert=True, contrast=1.5, gamma=0.9,
          smooth=1, auto_levels=True, bit_depth=16)
    → {success, png_path, width, height, bit_depth}
-
-用户: 「生成一个红色天地盖礼盒效果图，然后描成矢量」
-Agent: 调用 generate_image("红色天地盖礼盒，烫金logo，哑光，电商白底")
-  → {success, images: [{png_path, width, height, backend: "volcano"}]}
-  再调 trace_image(png_path) → SVG 路径
-
-用户: 「生成一个礼盒效果图，一条龙出 SVG、Pantone 色号和印刷报价」
-Agent: 调用 full_pipeline("红色天地盖礼盒，烫金logo", width_mm=210,
-         height_mm=297, qty=1000)
-  → {success, zip_path: "colorflow_pipeline.zip", quote: {...}, files: [...]}
-
-用户: 「用这张参考图复刻一个产品效果图，再走完整流水线」
-Agent: 调用 full_pipeline(image_path="D:/reference.png", width_mm=210, height_mm=297)
-  → 自动经 image_to_prompt 推导 prompt，再生图→描图→Pantone→报价→ZIP
-  （等价于先调 image_to_prompt 再调 full_pipeline，但一次调用完成闭环）
 ```
 
 ## API 接口
@@ -375,21 +245,6 @@ Agent: 调用 full_pipeline(image_path="D:/reference.png", width_mm=210, height_
 | `POST` | `/api/print/export` | 位图 → 印刷级 CMYK PDF 下载 |
 | `POST` | `/api/pantone/export` | 色卡 / 匹配报告 PDF（CMYK）|
 | `POST` | `/api/grayscale3d` | 位图 → 3D 灰度高度图 / 位移贴图（8/16-bit PNG）|
-| `POST` | `/api/generate` | AI 生图（同步）→ PNG（base64），backend=auto 按优先级降级 |
-| `POST` | `/api/generate/jobs` | AI 生图（异步任务）→ `{job_id, status:"queued"}` |
-| `GET` | `/api/generate/jobs/<id>` | 查询任务状态 queued/running/done/failed（done 携 images）|
-| `GET` | `/api/generate/backends` | 生图后端状态（volcano/fal/comfyui 可用性 + 当前模型名）|
-| `POST` | `/api/generate/batch` | 批量生图（换行分隔 prompts）→ `{batch_id, status:"queued"}` |
-| `GET` | `/api/generate/batch/<batch_id>` | 查询批量任务状态（done 携 images/errors）|
-| `GET` | `/api/prompt/backends` | 图→prompt 后端状态（openai/claude/mock 可用性）|
-| `POST` | `/api/prompt/generate` | 图→prompt（image2prompt）→ 英文 prompt，用于回填 GEN 提示词框 |
-| `POST` | `/api/prompt/optimize` | prompt 优化（中文/短 prompt → 增强版英文）|
-| `GET` | `/api/prompt-templates` | 列出行业预制 prompt 模板（可按 category/search 过滤）|
-| `GET` | `/api/prompt-templates/<id>` | 获取单个模板完整定义（含 prompt 原文和 params）|
-| `POST` | `/api/prompt-templates/render` | 渲染模板 → 完整 prompt（支持 JSON 和 form 两种提交）|
-| `GET` | `/api/llm-keys` | 列出所有大模型 provider 的 Key 状态（脱敏 + 当前模型）|
-| `POST` | `/api/llm-keys` | 设置某 provider 的 Key + config{base_url, model}（空串 = 清除）|
-| `DELETE` | `/api/llm-keys/<provider>` | 删除某 provider 的大模型 Key |
 | `POST` | `/api/restart` | 触发服务重启（异步启动 restart.ps1）|
 | `POST` | `/api/keys/generate` | 生成新 API Key |
 | `GET` | `/api/keys` | 列出所有 Key（脱敏）|
@@ -497,35 +352,26 @@ curl -X POST http://localhost:5000/api/restart
 
 ```
 colorflow-web/
-├── app.py               # Flask 入口：35+ API 路由 + Key 管理 + 3D 灰度图 + AI 生图(同步/任务/批量) + 图→prompt + prompt 优化/模板 + 服务重启
-├── gen_backends.py      # GEN 生图适配器层（volcano / fal / comfyui + auto 降级 + GenResult/GenError + 模型名读取 Key Store）
-├── vision_backends.py   # VISION 图→prompt 适配器层（openai / claude / mock + auto 降级 + PromptResult/PromptError）
-├── prompt_templates.py  # Prompt 模板库加载器（assets/prompt_templates.json → render）
-├── prompt_optimizer.py  # Prompt 优化器（OpenAI Chat API，mock 降级）
-├── llm_keys.py          # LLM Key Store：5 家大模型 Key/Base/模型名 持久化管理（~/.colorflow/llm_keys.json）
+├── app.py               # Flask 入口：25+ API 路由 + Key 管理 + 3D 灰度图 + 服务重启
 ├── colorflow_keys.py    # KeyStore：应用 API Key（cf_sk_*）生成 / 校验 / 撤销
-├── mcp_server.py        # MCP Server（17 工具 + Key 认证）
+├── mcp_server.py        # MCP Server（11 工具 + Key 认证）
 ├── colorflow_desktop_app.py   # 桌面入口（PyWebview 原生窗口 + Flask 线程）
 ├── colorflow_desktop_app.spec # PyInstaller 打包配置
 ├── restart.ps1          # 服务重启脚本（杀旧进程 + 拉起新实例）
 ├── templates/
-│   └── index.html      # 单页（抠图 / 描图 / Pantone / 色彩匹配 / 3D 灰度图 / AI 生图+反向闭环 / 参考图库 / 批量生图 / 模板市场 + 设置页）
+│   └── index.html      # 单页（抠图 / 描图 / Pantone / 色彩匹配 / 3D 灰度图 / 刀板图 + 设置页）
 ├── static/
 │   ├── style.css       # Figma DESIGN.md 样式
-│   ├── app.js          # 前端交互（全站 SVG 图标）+ Key 管理 + MCP 配置 + 3D 灰度图 + AI 生图(任务轮询) + 图→prompt 提取
+│   ├── app.js          # 前端交互（全站 SVG 图标）+ Key 管理 + MCP 配置 + 3D 灰度图
 │   └── favicon.*       # 浏览器图标（ico/png/svg/manifest）
-├── assets/
-│   └── gen_workflow_api.json  # ComfyUI 文生图工作流模板（可替换本机构造）
-│   └── prompt_templates.json  # 行业预制 prompt 模板库（12 模板 · 6 分类）
 ├── models/
 │   └── silueta.onnx    # 抠图模型（42MB，随包附带）
-├── tests/              # 212 用例
-│   ├── conftest.py     # 共享配置（U2NET_HOME 回退包内模型 + LLM Key Store 隔离到临时文件）
+├── tests/              # 106 用例
+│   ├── conftest.py     # 共享配置（U2NET_HOME 回退包内模型 + Key Store 隔离到临时文件）
 │   ├── test_app.py     # API 集成测试 + Key 管理 + 3D 灰度图 + 抠图/忽略白色
-│   ├── test_mcp.py     # MCP Server 全工具测试
-│   ├── test_gen.py     # GEN 生图适配器 + VISION 图→prompt + LLM Key Store 模型解析
-│   ├── test_llm_keys.py# LLM Key Store（模块 + /api/llm-keys 端点全量测试）
-│   └── test_prompt_templates.py  # Prompt 模板库（模块/API/MCP 全量测试）
+│   ├── test_dieline.py # 刀板图（0201 参数化几何 + SVG/DXF 导出）
+│   ├── test_keystore.py# Key Store（生成/校验/撤销/持久化）
+│   └── test_mcp.py     # MCP Server 全工具测试
 ├── .github/workflows/ci.yml  # GitHub Actions（pytest + zip 产物）
 ├── start.bat           # Windows 一键启动
 ├── DEPLOY.md           # 部署说明
@@ -537,7 +383,7 @@ colorflow-web/
 
 ```bash
 pip install pytest
-python -m pytest tests/ -q     # 212 个用例
+python -m pytest tests/ -q     # 106 个用例
 ```
 
 ## 相关项目
